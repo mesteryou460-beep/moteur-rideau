@@ -61,8 +61,14 @@ def cherche(mots, secondes=30, haut=0.0, bas=1.0, exact=False):
         time.sleep(1)
 
 
-def voit(mots, **k):
-    verifie(cherche(mots, **k), f'« {mots} » est affiché')
+def voit(mots, secondes=30):
+    """Waits for these words, even when the page writes them in several pieces."""
+    fin = time.time() + secondes
+    while mots not in ' '.join(n[0] for n in ecran()):
+        if time.time() > fin:
+            rate(f'« {mots} » n’apparaît pas')
+        time.sleep(1)
+    print(f'ok    « {mots} » est affiché', flush=True)
 
 
 def touche(mots, **k):
