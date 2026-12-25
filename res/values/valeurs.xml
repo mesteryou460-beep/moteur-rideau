@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Moteur rideau</string>
+    <color name="tete">#0f5ca8</color>
+    <color name="fond">#ffffff</color>
+    <color name="pied">#0c1826</color>
+    <color name="icone_fond">#0f5ca8</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/tete</item>
+        <item name="android:navigationBarColor">@color/pied</item>
+        <item name="android:colorAccent">#d01657</item>
+    </style>
+</resources>

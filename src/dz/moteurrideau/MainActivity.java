@@ -1,0 +1,166 @@
+package dz.moteurrideau;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.LinearLayout;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+
+/** Shows the calculator, which is a web page kept inside the app: it needs no internet. */
+public class MainActivity extends Activity {
+    /** Address Google reserves for pages stored in an app. Nothing is fetched from it. */
+    private static final String SITE = "https://appassets.androidplatform.net/";
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        web.setBackgroundColor(getResources().getColor(R.color.fond));
+        setContentView(cadre());
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true); // keeps the list of shutters on the phone
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        web.addJavascriptInterface(new Telephone(), "Telephone");
+        web.setWebViewClient(new Pages());
+        if (state == null || web.restoreState(state) == null) web.loadUrl(SITE + "index.html");
+    }
+
+    /**
+     * The page between two strips. From Android 15 an app is drawn under the status bar, the
+     * navigation bar and the keyboard, so the strips take their height. On older phones they stay at 0.
+     */
+    private View cadre() {
+        LinearLayout cadre = new LinearLayout(this);
+        cadre.setOrientation(LinearLayout.VERTICAL);
+        cadre.setBackgroundColor(getResources().getColor(R.color.fond));
+        final View haut = new View(this), bas = new View(this);
+        haut.setBackgroundColor(getResources().getColor(R.color.tete));
+        bas.setBackgroundColor(getResources().getColor(R.color.pied));
+        cadre.addView(haut, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        cadre.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        cadre.addView(bas, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        cadre.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                haut.getLayoutParams().height = in.getSystemWindowInsetTop();
+                bas.getLayoutParams().height = in.getSystemWindowInsetBottom();
+                v.setPadding(Math.max(in.getSystemWindowInsetLeft(), encoche(in, "Left")), 0,
+                        Math.max(in.getSystemWindowInsetRight(), encoche(in, "Right")), 0);
+                v.requestLayout();
+                return in.consumeSystemWindowInsets();
+            }
+        });
+        return cadre;
+    }
+
+    /** Width taken by the camera hole when the phone is held sideways (Android 9 and later). */
+    private static int encoche(WindowInsets in, String cote) {
+        if (Build.VERSION.SDK_INT < 28 || in.getSystemWindowInsetTop() == 0) return 0;
+        try {
+            Object trou = WindowInsets.class.getMethod("getDisplayCutout").invoke(in);
+            return trou == null ? 0 : (Integer) trou.getClass().getMethod("getSafeInset" + cote).invoke(trou);
+        } catch (ReflectiveOperationException e) {
+            return 0;
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        web.saveState(state);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onDestroy() {
+        ((ViewGroup) web.getParent()).removeView(web);
+        web.destroy();
+        super.onDestroy();
+    }
+
+    /** Serves the files of the app, and opens every other link in the phone's browser. */
+    public class Pages extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            Uri u = request.getUrl();
+            if (!u.toString().startsWith(SITE)) return vide();
+            String f = u.getPath() == null ? "" : u.getPath().substring(1);
+            String type = f.endsWith(".html") ? "text/html" : f.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
+            try {
+                return new WebResourceResponse(type, f.endsWith(".html") ? "utf-8" : null, getAssets().open(f));
+            } catch (IOException e) {
+                return vide();
+            }
+        }
+
+        private WebResourceResponse vide() {
+            WebResourceResponse r = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+            r.setStatusCodeAndReasonPhrase(404, "Not Found");
+            return r;
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            if (url.startsWith(SITE)) return false;
+            if (url.startsWith("https://") || url.startsWith("http://")) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (ActivityNotFoundException e) {
+                    // no browser on this phone: stay on the page
+                }
+            }
+            return true;
+        }
+    }
+
+    /** What the page may ask the phone to do: copy a text, or send it with WhatsApp or another app. */
+    public class Telephone {
+        @JavascriptInterface
+        public void copier(final String texte) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Moteur rideau", texte));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void envoyer(final String texte) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, texte);
+                    startActivity(Intent.createChooser(i, null));
+                }
+            });
+        }
+    }
+}

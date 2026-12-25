@@ -1,0 +1,4 @@
+sortie/
+*.jks
+*.keystore
+*.idsig

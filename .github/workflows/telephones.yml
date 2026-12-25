@@ -1,0 +1,71 @@
+# Installs the exact APK of this repository on emulated Android phones and uses it.
+# When everything works, publishes it as a version that anybody can download.
+name: Essai sur téléphones et publication
+on:
+  push:
+    branches: [main]
+    paths: ['apk/**', 'essais/**', '.github/workflows/telephones.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: telephones
+  cancel-in-progress: true
+jobs:
+  essai:
+    name: Android ${{ matrix.android }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { android: 6, api: 23 }
+          - { android: 11, api: 30 }
+          - { android: 14, api: 34 }
+          - { android: 15, api: 35 }
+          - { android: 16, api: 36 }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Permettre l'émulation rapide
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Installer et utiliser l'application
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          script: python3 essais/telephone.py captures/android-${{ matrix.android }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-${{ matrix.android }}
+          path: captures
+  captures:
+    name: Garder les captures d'écran
+    needs: essai
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: captures, merge-multiple: true }
+      - name: Les poser sur la branche « captures »
+        run: |
+          cd captures && git init -q -b captures && git add .
+          git -c user.name='github-actions' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Captures des téléphones d'essai"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures
+  publier:
+    name: Publier la version
+    needs: essai
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(sed -n 's/^VERSION=\([0-9.]*\).*/\1/p' construire.sh)
+          if gh release view "$V" >/dev/null 2>&1; then echo "$V est déjà publiée."; exit 0; fi
+          gh release create "$V" apk/Moteur-rideau.apk --target "$GITHUB_SHA" --title "Moteur rideau ${V#v}" --notes-file nouveautes.md
