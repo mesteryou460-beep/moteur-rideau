@@ -38,7 +38,7 @@ Les poids et les dimensions viennent des catalogues de fabricants et de vendeurs
 ## Pour modifier l'application
 
 - `page/index.html` contient tout le calcul et tous les écrans.
-- `construire.sh` fabrique `apk/Moteur-rideau.apk`. Il faut toujours la même clé de signature, sinon les téléphones refusent la mise à jour. La clé n'est pas dans ce dépôt.
-- Quand le nouvel APK arrive sur la branche `main`, GitHub l'installe et l'utilise sur des téléphones virtuels (`essais/telephone.py`), puis le publie si tout marche.
+- `construire.sh` fabrique `apk/Moteur-rideau.apk`. Pour une nouvelle version, augmentez-y `VERSION` et `CODE`. Il faut toujours la même clé de signature, sinon les téléphones refusent la mise à jour ; elle n'est pas dans ce dépôt.
+- À chaque changement sur la branche `main`, GitHub installe l'application sur des téléphones virtuels et l'utilise (`essais/telephone.py`). Si tout marche et que la version est nouvelle, il la publie.
 
 Police Cairo : licence SIL Open Font License 1.1 (`polices/LICENCE-Cairo-OFL.txt`).
