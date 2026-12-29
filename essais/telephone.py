@@ -155,12 +155,18 @@ def demarre():
     sh(f'am start -W -n {PAQUET}/.MainActivity')
 
 
+class Recommence(Exception):
+    """Something outside the app closed it: the test starts again from the beginning."""
+
+
 def revient():
     """With the phone's home screen in front: stops the test if the app has closed by itself, otherwise goes back to it."""
     if not re.search('launcher', sh('dumpsys window | grep mCurrentFocus'), re.I):
         return
     journal = adb('logcat', '-d', '-T', DEPUIS, '-b', 'main,system,events,crash').stdout.splitlines()
     fin = [m for m in journal if PAQUET in m and re.search('am_proc_died|am_crash|am_anr|am_kill|FATAL EXCEPTION|has died', m) or "crash wasn't handled" in m]
+    if any('in dying proc com.google.android.gms' in m for m in fin):  # Android then closes every app that was using them
+        raise Recommence('les services Google de ce téléphone ont redémarré')
     if fin:
         rate('l’application s’est fermée toute seule : ' + ' / '.join(x[:200] for x in fin[:4]))
     print('--    l’accueil du téléphone est passé devant sans que l’application se ferme', *[m[:160] for m in journal if 'wm_' in m and 'aunch' in m][-4:], sep='\n      ', flush=True)
@@ -175,7 +181,6 @@ L, H = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
 WEBVIEW = re.search(r'versionName=(\S+)', sh('dumpsys package com.google.android.webview') + sh('dumpsys package com.android.webview') + ' versionName=?')[1]
 print(f'Android {ANDROID} (API {API}), écran {L}x{H}, WebView {WEBVIEW}', flush=True)
 sh('settings put secure show_ime_with_hard_keyboard 1; settings put system accelerometer_rotation 0; settings put system user_rotation 0')
-adb('uninstall', PAQUET)
 
 
 def installe(apk, *options):
@@ -199,167 +204,203 @@ def premier_ecran(secondes=120):
     return None
 
 
-# Someone who already has the version people download today installs the new one over it: the list must still be there.
-if pathlib.Path(AVANT).exists():
-    installe(AVANT)
-    if premier_ecran() == 'calcul':
+def calme(secondes=30, au_plus=180):
+    """Waits until Google's services, which often restart just after a phone starts, have kept running for a while."""
+    depuis, avant, limite = time.time(), None, time.time() + au_plus
+    while time.time() < limite and time.time() - depuis < secondes:
+        pid = sh('pidof com.google.android.gms.persistent').strip()
+        if pid != avant:
+            depuis, avant = time.time(), pid
+        time.sleep(3)
+
+
+def scenario():
+    global L, H
+    adb('uninstall', PAQUET)
+    sh('settings put system user_rotation 0')
+    L, H = min(L, H), max(L, H)
+    # Someone who already has the version people download today installs the new one over it: the list must still be there.
+    if pathlib.Path(AVANT).exists():
+        installe(AVANT)
+        if premier_ecran() == 'calcul':
+            p = descend('Ajouter à la liste')
+            sh(f'input tap {p[0]} {p[1]}')
+            time.sleep(3)
+            installe(APK, '-r')
+            version = re.search(r'versionName=(\S+)', sh(f'dumpsys package {PAQUET}') + 'versionName=?')[1]
+            verifie(version == VERSION and premier_ecran() == 'calcul', f'la version {version} s’installe par-dessus l’ancienne')
+            touche('Liste', bas=.3)
+            voit('240 × 220')
+            print('ok    la mise à jour garde la liste', flush=True)
+        adb('uninstall', PAQUET)
+
+    adb('logcat', '-c')
+    installe(APK)
+    vu = premier_ecran()
+    pret, ancien = vu == 'calcul', vu == 'ancien'
+    if ancien:
+        photo('1-mise-a-jour')
+        print('ok    le moteur de page de ce téléphone est trop ancien : l’application le dit', flush=True)
+    else:
+        verifie(pret, 'le calcul de départ donne « Moteur 25 Nm »')
+        photo('1-calcul')
+        g, h, d, b = page()
+        verifie(h > 0 and b <= H, f'la page est sous la barre d’état et au-dessus du bas ({h} à {b} sur {H})')
+
+        touche('Pièces', exact=True)
+        voit('Quel caisson ?')
+        photo('2-pieces')
+        sh('input keyevent KEYCODE_BACK')
+        voit('couple à prévoir')
+
+        descend('Largeur')
+        champ = next((n for n in ecran() if n[1] == 'android.widget.EditText' and n[5] < .9 * H and n[3] > .2 * H), None)
+        verifie(champ, 'le champ de la largeur est là')
+        sh(f'input tap {(champ[2]+champ[4])//2} {(champ[3]+champ[5])//2}')
+        time.sleep(3)
+        photo('3-clavier')
+        if 'mInputShown=true' in sh('dumpsys input_method'):
+            g, h, d, b = page()
+            verifie(b < .8 * H, f'le clavier ne cache pas la page (elle s’arrête à {b} sur {H})')
+            sh('input keyevent KEYCODE_BACK')
+            time.sleep(1)
+        else:
+            print('--    clavier non affiché sur cet émulateur', flush=True)
+
         p = descend('Ajouter à la liste')
         sh(f'input tap {p[0]} {p[1]}')
-        time.sleep(3)
-        installe(APK, '-r')
-        version = re.search(r'versionName=(\S+)', sh(f'dumpsys package {PAQUET}') + 'versionName=?')[1]
-        verifie(version == VERSION and premier_ecran() == 'calcul', f'la version {version} s’installe par-dessus l’ancienne')
+        time.sleep(2)
+        monte('Liste')
         touche('Liste', bas=.3)
         voit('240 × 220')
-        print('ok    la mise à jour garde la liste', flush=True)
-    adb('uninstall', PAQUET)
+        photo('4-liste')
 
-adb('logcat', '-c')
-installe(APK)
-vu = premier_ecran()
-pret, ancien = vu == 'calcul', vu == 'ancien'
-if ancien:
-    photo('1-mise-a-jour')
-    print('ok    le moteur de page de ce téléphone est trop ancien : l’application le dit', flush=True)
-else:
-    verifie(pret, 'le calcul de départ donne « Moteur 25 Nm »')
-    photo('1-calcul')
-    g, h, d, b = page()
-    verifie(h > 0 and b <= H, f'la page est sous la barre d’état et au-dessus du bas ({h} à {b} sur {H})')
-
-    touche('Pièces', exact=True)
-    voit('Quel caisson ?')
-    photo('2-pieces')
-    sh('input keyevent KEYCODE_BACK')
-    voit('couple à prévoir')
-
-    descend('Largeur')
-    champ = next((n for n in ecran() if n[1] == 'android.widget.EditText' and n[5] < .9 * H and n[3] > .2 * H), None)
-    verifie(champ, 'le champ de la largeur est là')
-    sh(f'input tap {(champ[2]+champ[4])//2} {(champ[3]+champ[5])//2}')
-    time.sleep(3)
-    photo('3-clavier')
-    if 'mInputShown=true' in sh('dumpsys input_method'):
-        g, h, d, b = page()
-        verifie(b < .8 * H, f'le clavier ne cache pas la page (elle s’arrête à {b} sur {H})')
-        sh('input keyevent KEYCODE_BACK')
-        time.sleep(1)
-    else:
-        print('--    clavier non affiché sur cet émulateur', flush=True)
-
-    p = descend('Ajouter à la liste')
-    sh(f'input tap {p[0]} {p[1]}')
-    time.sleep(2)
-    monte('Liste')
-    touche('Liste', bas=.3)
-    voit('240 × 220')
-    photo('4-liste')
-
-    p = descend('Envoyer')
-    sh(f'input tap {p[0]} {p[1]}')
-    time.sleep(4)
-    photo('5-envoyer')
-    verifie(re.search('ChooserActivity|ResolverActivity', sh('dumpsys activity activities')), '« Envoyer » ouvre le choix de l’application (WhatsApp, SMS…)')
-    sh('input keyevent KEYCODE_BACK')
-    time.sleep(2)
-
-    monte('Moteurs', exact=True)
-    touche('Moteurs', exact=True, bas=.3)
-    voit('Accessoires par moteur')
-    photo('6-accessoires')
-    p = descend('Couronne et roue')
-    photo('7-images')
-    sh(f'input tap {p[0]} {p[1]}')  # the picture carries the name of the part
-    voit('Changer la photo')
-    photo('8-grande-image')
-    adb('push', 'images/essai.png', '/sdcard/Pictures/essai.png')
-    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/essai.png')
-    sh('content call --uri content://media --method scan_volume --arg external_primary')
-    touche('Changer la photo')
-    time.sleep(5)
-    devant = sh('dumpsys activity activities | grep -i resumed')
-    verifie(PAQUET not in devant.split('ResumedActivity')[-1] or re.search('Chooser|Resolver', devant), '« Changer la photo » ouvre les images du téléphone')
-    sh('input keyevent KEYCODE_BACK')
-    time.sleep(3)
-    verifie(cherche('Changer la photo', 10), 'sans choisir de photo, on revient à la grande image')
-    touche('Changer la photo')
-    time.sleep(4)
-    p = disque()
-    photo('9-choix')
-    verifie(p, 'la photo d’essai est proposée')
-    choisie = False
-    for geste in (appui, doigt, appui, doigt):
-        geste(*p)
-        choisie = cherche('Remettre l’image d’origine', 8)
-        if choisie:
-            print(f'ok    photo choisie ({geste.__name__})', flush=True)
-            break
-        p = disque(4) or p
-    if choisie or API >= 33:
-        voit('Remettre l’image d’origine')
-        time.sleep(3)
-        photo('10-ma-photo')
-        verifie(disque(5), 'la photo choisie remplace l’image')
-        touche('Remettre l’image d’origine')
-        time.sleep(2)
-        verifie(not disque(3) and cherche('Changer la photo', 10), 'l’image d’origine revient')
-    else:  # the picture list of Android 11 and 12 does not take every simulated touch: not something the app decides
-        print('--    la liste d’images de ce téléphone ignore les touches simulées', flush=True)
-        sh('input keyevent KEYCODE_BACK')
-        time.sleep(3)
-        verifie(cherche('Changer la photo', 10), 'on revient à la grande image')
-    sh('input keyevent KEYCODE_BACK')
-    time.sleep(2)
-    verifie(not cherche('Fermer', 0) and cherche('Couronne et roue', 5), 'le bouton retour ferme la grande image sans quitter la page')
-
-    sh(f'am force-stop {PAQUET}')
-    demarre()
-    voit('Moteur 25 Nm', secondes=60)
-    touche('Liste', bas=.3)
-    voit('240 × 220')
-    print('ok    la liste est gardée après fermeture', flush=True)
-
-    sh('settings put system user_rotation 1')
-    time.sleep(4)
-    photo('11-couche')
-    L, H = H, L
-    voit('Liste des rideaux')
-    L, H = H, L
-    sh('settings put system user_rotation 0')
-    time.sleep(3)
-
-    if API >= 29:
-        sh('cmd uimode night yes')
-        time.sleep(5)
-        demarre()
+        p = descend('Envoyer')
+        sh(f'input tap {p[0]} {p[1]}')
         time.sleep(4)
-        photo('12-nuit')
-        clairs = [r + v + b > 600 for x, y, r, v, b in couleurs(16)]
-        if int(WEBVIEW.split('.')[0]) >= 105:  # before, the page engine does not follow the phone's colours
-            verifie(sum(clairs) < .2 * len(clairs), 'la page passe en sombre avec le téléphone')
+        photo('5-envoyer')
+        verifie(re.search('ChooserActivity|ResolverActivity', sh('dumpsys activity activities')), '« Envoyer » ouvre le choix de l’application (WhatsApp, SMS…)')
+        sh('input keyevent KEYCODE_BACK')
+        time.sleep(2)
+
+        monte('Moteurs', exact=True)
+        touche('Moteurs', exact=True, bas=.3)
+        voit('Accessoires par moteur')
+        photo('6-accessoires')
+        p = descend('Couronne et roue')
+        photo('7-images')
+        sh(f'input tap {p[0]} {p[1]}')  # the picture carries the name of the part
+        voit('Changer la photo')
+        photo('8-grande-image')
+        adb('push', 'images/essai.png', '/sdcard/Pictures/essai.png')
+        sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/essai.png')
+        sh('content call --uri content://media --method scan_volume --arg external_primary')
+        touche('Changer la photo')
+        time.sleep(5)
+        devant = sh('dumpsys activity activities | grep -i resumed')
+        verifie(PAQUET not in devant.split('ResumedActivity')[-1] or re.search('Chooser|Resolver', devant), '« Changer la photo » ouvre les images du téléphone')
+        sh('input keyevent KEYCODE_BACK')
+        time.sleep(3)
+        verifie(cherche('Changer la photo', 10), 'sans choisir de photo, on revient à la grande image')
+        touche('Changer la photo')
+        time.sleep(4)
+        p = disque()
+        photo('9-choix')
+        verifie(p, 'la photo d’essai est proposée')
+        choisie = False
+        for geste in (appui, doigt, appui, doigt):
+            geste(*p)
+            choisie = cherche('Remettre l’image d’origine', 8)
+            if choisie:
+                print(f'ok    photo choisie ({geste.__name__})', flush=True)
+                break
+            p = disque(4) or p
+        if choisie or API >= 33:
+            voit('Remettre l’image d’origine')
+            time.sleep(3)
+            photo('10-ma-photo')
+            verifie(disque(5), 'la photo choisie remplace l’image')
+            touche('Remettre l’image d’origine')
+            time.sleep(2)
+            verifie(not disque(3) and cherche('Changer la photo', 10), 'l’image d’origine revient')
+        else:  # the picture list of Android 11 and 12 does not take every simulated touch: not something the app decides
+            print('--    la liste d’images de ce téléphone ignore les touches simulées', flush=True)
+            sh('input keyevent KEYCODE_BACK')
+            time.sleep(3)
+            verifie(cherche('Changer la photo', 10), 'on revient à la grande image')
+        sh('input keyevent KEYCODE_BACK')
+        time.sleep(2)
+        verifie(not cherche('Fermer', 0) and cherche('Couronne et roue', 5), 'le bouton retour ferme la grande image sans quitter la page')
+
         sh(f'am force-stop {PAQUET}')
         demarre()
         voit('Moteur 25 Nm', secondes=60)
-        photo('13-nuit-calcul')
-        sh('cmd uimode night no')
-        time.sleep(3)
-
-    if API >= 26:
-        adb('root')
-        adb('wait-for-device')
-        time.sleep(3)
         touche('Liste', bas=.3)
-        moteur = [m.split()[1] for m in sh('ps -A').splitlines() if 'webview' in m and 'sandboxed_process' in m]
-        avant = sh(f'pidof {PAQUET}').strip()
-        if moteur and avant:
-            sh('kill -9 ' + ' '.join(moteur))
-            time.sleep(5)
-            touche('Liste', bas=.3)
-            voit('240 × 220')
-            verifie(sh(f'pidof {PAQUET}').strip() == avant, 'si Android reprend la mémoire de la page, l’application la refait sans se fermer')
-        else:
-            print('--    page et application dans le même processus sur ce téléphone', flush=True)
+        voit('240 × 220')
+        print('ok    la liste est gardée après fermeture', flush=True)
 
-plantage = adb('logcat', '-d', '-b', 'crash').stdout
-verifie(PAQUET not in plantage, 'aucun plantage')
-print('Tout marche.' if not ancien else 'L’application prévient correctement.')
+        sh('settings put system user_rotation 1')
+        time.sleep(4)
+        photo('11-couche')
+        L, H = H, L
+        voit('Liste des rideaux')
+        L, H = H, L
+        sh('settings put system user_rotation 0')
+        time.sleep(3)
+
+        if API >= 29:
+            sh('cmd uimode night yes')
+            time.sleep(5)
+            demarre()
+            time.sleep(4)
+            photo('12-nuit')
+            clairs = [r + v + b > 600 for x, y, r, v, b in couleurs(16)]
+            if int(WEBVIEW.split('.')[0]) >= 105:  # before, the page engine does not follow the phone's colours
+                verifie(sum(clairs) < .2 * len(clairs), 'la page passe en sombre avec le téléphone')
+            sh(f'am force-stop {PAQUET}')
+            demarre()
+            voit('Moteur 25 Nm', secondes=60)
+            photo('13-nuit-calcul')
+            sh('cmd uimode night no')
+            time.sleep(3)
+
+        if API >= 26:
+            sh(f'am force-stop {PAQUET}')
+            adb('root')
+            adb('wait-for-device')
+            time.sleep(3)
+            demarre()
+            voit('Moteur 25 Nm', secondes=60)
+            onglet = cherche('Liste', bas=.3)
+            verifie(onglet, 'l’onglet « Liste » est là')
+            sh(f'input tap {onglet[0]} {onglet[1]}')
+            time.sleep(3)
+            moteur = [m.split()[1] for m in sh('ps -A').splitlines() if 'webview' in m and 'sandboxed_process' in m]
+            avant, liste = sh(f'pidof {PAQUET}').strip(), couleurs(16)
+            if moteur and avant:
+                sh('kill -9 ' + ' '.join(moteur))
+                time.sleep(6)
+                sh(f'input tap {onglet[0]} {onglet[1]}')
+                time.sleep(3)
+                photo('14-memoire-reprise')
+                pareils = [a == b for a, b in zip(liste, couleurs(16)) if a[1] > .1 * H]
+                verifie(sh(f'pidof {PAQUET}').strip() == avant and sum(pareils) > .97 * len(pareils),
+                        'si Android reprend la mémoire de la page, l’application la refait sans se fermer, avec la liste')
+            else:
+                print('--    page et application dans le même processus sur ce téléphone', flush=True)
+
+    plantage = adb('logcat', '-d', '-b', 'crash').stdout
+    verifie(PAQUET not in plantage, 'aucun plantage')
+    print('Tout marche.' if not ancien else 'L’application prévient correctement.')
+
+
+calme()
+for reste in (2, 1, 0):
+    try:
+        scenario()
+        break
+    except Recommence as pourquoi:
+        print('--   ', pourquoi, flush=True)
+        if not reste:
+            rate(str(pourquoi))
+        calme()
