@@ -179,8 +179,8 @@ else:
     photo('6-accessoires')
     p = descend('Couronne et roue')
     photo('7-images')
-    sh(f'input tap {p[0]} {p[1] - int(.09 * H)}')  # the picture is above its name
-    voit('Voir la vraie photo chez Oasis') if not cherche('Changer la photo', 8) else None
+    sh(f'input tap {p[0]} {p[1]}')  # the picture carries the name of the part
+    voit('Changer la photo')
     photo('8-grande-image')
     adb('push', 'images/essai.png', '/sdcard/Pictures/essai.png')
     sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/essai.png')
