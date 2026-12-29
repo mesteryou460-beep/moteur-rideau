@@ -65,6 +65,8 @@ def cherche(mots, secondes=30, haut=0.0, bas=1.0, exact=False):
                 return (g + d) // 2, (h + b) // 2
         if time.time() > fin:
             return None
+        if secondes > 5 and time.time() > fin - secondes + 6:
+            revient()
         time.sleep(1)
 
 
@@ -74,6 +76,8 @@ def voit(mots, secondes=30):
     while mots not in ' '.join(n[0] for n in ecran()):
         if time.time() > fin:
             rate(f'« {mots} » n’apparaît pas')
+        if time.time() > fin - secondes + 6:
+            revient()
         time.sleep(1)
     print(f'ok    « {mots} » est affiché', flush=True)
 
@@ -146,7 +150,22 @@ def doigt(x, y):
 
 
 def demarre():
+    global DEPUIS
+    DEPUIS = sh('date "+%m-%d %H:%M:%S.000"').strip()
     sh(f'am start -W -n {PAQUET}/.MainActivity')
+
+
+def revient():
+    """With the phone's home screen in front: stops the test if the app has closed by itself, otherwise goes back to it."""
+    if not re.search('launcher', sh('dumpsys window | grep mCurrentFocus'), re.I):
+        return
+    journal = adb('logcat', '-d', '-T', DEPUIS, '-b', 'main,system,events,crash').stdout.splitlines()
+    fin = [m for m in journal if PAQUET in m and re.search('am_proc_died|am_crash|am_anr|am_kill|FATAL EXCEPTION|has died', m) or "crash wasn't handled" in m]
+    if fin:
+        rate('l’application s’est fermée toute seule : ' + ' / '.join(x[:200] for x in fin[:4]))
+    print('--    l’accueil du téléphone est passé devant sans que l’application se ferme', *[m[:160] for m in journal if 'wm_' in m and 'aunch' in m][-4:], sep='\n      ', flush=True)
+    demarre()
+    time.sleep(3)
 
 
 VERSION = re.search(r'^VERSION=([\d.]+)', pathlib.Path('construire.sh').read_text(encoding='utf8'), re.M)[1]
@@ -324,6 +343,22 @@ else:
         photo('13-nuit-calcul')
         sh('cmd uimode night no')
         time.sleep(3)
+
+    if API >= 26:
+        adb('root')
+        adb('wait-for-device')
+        time.sleep(3)
+        touche('Liste', bas=.3)
+        moteur = [m.split()[1] for m in sh('ps -A').splitlines() if 'webview' in m and 'sandboxed_process' in m]
+        avant = sh(f'pidof {PAQUET}').strip()
+        if moteur and avant:
+            sh('kill -9 ' + ' '.join(moteur))
+            time.sleep(5)
+            touche('Liste', bas=.3)
+            voit('240 × 220')
+            verifie(sh(f'pidof {PAQUET}').strip() == avant, 'si Android reprend la mémoire de la page, l’application la refait sans se fermer')
+        else:
+            print('--    page et application dans le même processus sur ce téléphone', flush=True)
 
 plantage = adb('logcat', '-d', '-b', 'crash').stdout
 verifie(PAQUET not in plantage, 'aucun plantage')

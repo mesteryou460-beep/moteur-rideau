@@ -15,6 +15,7 @@ import android.view.WindowInsets;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -32,6 +33,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> choix; // the page waiting for a picture
     private static final int PHOTO = 1;
+    private boolean perdue; // Android has closed the page to take its memory back
 
     @Override
     protected void onCreate(Bundle state) {
@@ -91,7 +93,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        web.saveState(state);
+        if (!perdue) web.saveState(state);
     }
 
     @Override
@@ -142,6 +144,13 @@ public class MainActivity extends Activity {
 
     /** Serves the files of the app, and opens every other link in the phone's browser. */
     public class Pages extends WebViewClient {
+        /** Android 8 and later. Without this the whole app closes when the phone is short of memory; the list is already saved. */
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail pourquoi) {
+            perdue = true;
+            if (!isFinishing()) recreate();
+            return true;
+        }
+
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri u = request.getUrl();

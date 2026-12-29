@@ -7,11 +7,12 @@ cd "$(dirname "$0")"
 VERSION=1.1   # shown to people
 CODE=2        # +1 for every new version
 JAR=${JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
-rm -rf sortie/tmp && mkdir -p apk sortie/tmp/{gen,classes}
+rm -rf sortie/tmp && mkdir -p apk sortie/tmp/{gen,plus,classes}
 python3 preparer.py "$VERSION" sortie/tmp/assets
 aapt package -f -m -J sortie/tmp/gen -M AndroidManifest.xml -S res -A sortie/tmp/assets -I "$JAR" -F sortie/tmp/base.apk \
   --min-sdk-version 23 --target-sdk-version 35 --version-code $CODE --version-name $VERSION -0 arsc
-javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$JAR" -d sortie/tmp/classes $(find src sortie/tmp/gen -name '*.java')
+javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$JAR" -d sortie/tmp/plus $(find plus -name '*.java')
+javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$JAR:sortie/tmp/plus" -d sortie/tmp/classes $(find src sortie/tmp/gen -name '*.java')
 dalvik-exchange --dex --output=sortie/tmp/classes.dex sortie/tmp/classes
 (cd sortie/tmp && aapt add base.apk classes.dex >/dev/null)
 zipalign -f -p 4 sortie/tmp/base.apk sortie/tmp/aligne.apk
