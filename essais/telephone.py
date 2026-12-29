@@ -25,7 +25,24 @@ def photo(nom):
     (IMAGES / f'{nom}.png').write_bytes(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout)
 
 
+DEPUIS = ''  # when the app was last started
+
+
+class Recommence(Exception):
+    """Something outside the app closed it: the test starts again from the beginning."""
+
+
+def fermetures():
+    """Why Android has closed the app since it was last started."""
+    journal = adb('logcat', '-d', '-T', DEPUIS, '-b', 'main,system,events,crash').stdout.splitlines() if DEPUIS else []
+    raisons = [m for m in journal if PAQUET in m and re.search('am_proc_died|am_crash|am_anr|am_kill|FATAL EXCEPTION|has died', m) or "crash wasn't handled" in m]
+    if any('in dying proc com.google.android.gms' in m for m in raisons):  # Android then closes every app that was using them
+        raise Recommence('les services Google de ce téléphone ont redémarré')
+    return raisons
+
+
 def rate(quoi):
+    fermetures()
     photo('erreur')
     (IMAGES / 'erreur.txt').write_text(quoi + '\n\n' + '\n'.join(sorted({m for m, *_ in ecran() if m})) + '\n\n' + adb('logcat', '-d', '-t', '400').stdout)
     sys.exit('RATÉ : ' + quoi)
@@ -155,21 +172,14 @@ def demarre():
     sh(f'am start -W -n {PAQUET}/.MainActivity')
 
 
-class Recommence(Exception):
-    """Something outside the app closed it: the test starts again from the beginning."""
-
-
 def revient():
     """With the phone's home screen in front: stops the test if the app has closed by itself, otherwise goes back to it."""
     if not re.search('launcher', sh('dumpsys window | grep mCurrentFocus'), re.I):
         return
-    journal = adb('logcat', '-d', '-T', DEPUIS, '-b', 'main,system,events,crash').stdout.splitlines()
-    fin = [m for m in journal if PAQUET in m and re.search('am_proc_died|am_crash|am_anr|am_kill|FATAL EXCEPTION|has died', m) or "crash wasn't handled" in m]
-    if any('in dying proc com.google.android.gms' in m for m in fin):  # Android then closes every app that was using them
-        raise Recommence('les services Google de ce téléphone ont redémarré')
-    if fin:
-        rate('l’application s’est fermée toute seule : ' + ' / '.join(x[:200] for x in fin[:4]))
-    print('--    l’accueil du téléphone est passé devant sans que l’application se ferme', *[m[:160] for m in journal if 'wm_' in m and 'aunch' in m][-4:], sep='\n      ', flush=True)
+    raisons = fermetures()
+    if raisons:
+        rate('l’application s’est fermée toute seule : ' + ' / '.join(x[:200] for x in raisons[:4]))
+    print('--    l’accueil du téléphone est passé devant sans que l’application se ferme', flush=True)
     demarre()
     time.sleep(3)
 
@@ -402,5 +412,5 @@ for reste in (2, 1, 0):
     except Recommence as pourquoi:
         print('--   ', pourquoi, flush=True)
         if not reste:
-            rate(str(pourquoi))
+            sys.exit('RATÉ : ' + str(pourquoi))
         calme()
