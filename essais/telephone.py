@@ -8,7 +8,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-APK, PAQUET = 'apk/Moteur-rideau.apk', 'dz.moteurrideau'
+APK, AVANT, PAQUET = 'apk/Moteur-rideau.apk', 'avant.apk', 'dz.moteurrideau'  # AVANT: the version people have now, if there is one
 IMAGES = pathlib.Path(sys.argv[1])
 IMAGES.mkdir(parents=True, exist_ok=True)
 
@@ -89,15 +89,46 @@ def descend(mots, **k):
     rate(f'« {mots} » introuvable en descendant')
 
 
+def monte(mots, **k):
+    """Scrolls back up until the words are near the top of the screen."""
+    for _ in range(25):
+        if cherche(mots, 0, 0, .3, **k):
+            return
+        sh(f'input swipe {L//2} {int(H*.35)} {L//2} {int(H*.9)} 200')
+        time.sleep(.6)
+    rate(f'« {mots} » introuvable en remontant')
+
+
 def page():
     """Place taken by the page itself."""
     return next((n[2:] for n in ecran() if n[1] == 'android.webkit.WebView'), None)
+
+
+def couleurs(pas=8):
+    """The screen as (x, y, red, green, blue), one point out of `pas`."""
+    brut = subprocess.run(['adb', 'exec-out', 'screencap'], capture_output=True, timeout=60).stdout
+    l, h = int.from_bytes(brut[:4], 'little'), int.from_bytes(brut[4:8], 'little')
+    px = brut[len(brut) - 4 * l * h:]
+    return [(x, y, px[4 * (y * l + x)], px[4 * (y * l + x) + 1], px[4 * (y * l + x) + 2])
+            for y in range(0, h, pas) for x in range(0, l, pas)]
+
+
+def disque(secondes=20):
+    """Middle of the yellow disc of images/essai.png among the phone's pictures, or None."""
+    fin = time.time() + secondes
+    while time.time() < fin:
+        p = [(x, y) for x, y, r, v, b in couleurs() if r > 170 and v > 150 and b < 120 and r - b > 90]
+        if len(p) > 60:
+            return sorted(x for x, _ in p)[len(p) // 2], sorted(y for _, y in p)[len(p) // 2]
+        time.sleep(2)
+    return None
 
 
 def demarre():
     sh(f'am start -W -n {PAQUET}/.MainActivity')
 
 
+VERSION = re.search(r'^VERSION=([\d.]+)', pathlib.Path('construire.sh').read_text(encoding='utf8'), re.M)[1]
 ANDROID = sh('getprop ro.build.version.release').strip()
 API = int(sh('getprop ro.build.version.sdk'))
 L, H = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
@@ -105,16 +136,48 @@ WEBVIEW = re.search(r'versionName=(\S+)', sh('dumpsys package com.google.android
 print(f'Android {ANDROID} (API {API}), écran {L}x{H}, WebView {WEBVIEW}', flush=True)
 sh('settings put secure show_ime_with_hard_keyboard 1; settings put system accelerometer_rotation 0; settings put system user_rotation 0')
 adb('uninstall', PAQUET)
-adb('logcat', '-c')
-r = adb('install', APK)
-verifie('Success' in r.stdout, 'installation ' + (r.stdout + r.stderr).strip()[-80:])
-demarre()
 
-fin = time.time() + 90
-pret = ancien = None
-while time.time() < fin and not (pret or ancien):
-    mots = ' '.join(n[0] for n in ecran())
-    pret, ancien = 'Moteur 25 Nm' in mots, 'Mise à jour nécessaire' in mots
+
+def installe(apk, *options):
+    r = adb('install', *options, apk)
+    verifie('Success' in r.stdout, f'installation de {apk} ' + (r.stdout + r.stderr).strip()[-80:])
+    demarre()
+
+
+def premier_ecran(secondes=120):
+    """What the app shows once started: 'calcul', 'ancien' (this phone's page engine is too old) or None."""
+    fin = time.time() + secondes
+    while time.time() < fin:
+        mots = ' '.join(n[0] for n in ecran())
+        if 'Moteur 25 Nm' in mots:
+            return 'calcul'
+        if 'Mise à jour nécessaire' in mots:
+            return 'ancien'
+        if 'Calcul moteur rideau' not in mots:
+            demarre()  # a phone still starting may put its home screen back in front
+            time.sleep(3)
+    return None
+
+
+# Someone who already has the version people download today installs the new one over it: the list must still be there.
+if pathlib.Path(AVANT).exists():
+    installe(AVANT)
+    if premier_ecran() == 'calcul':
+        p = descend('Ajouter à la liste')
+        sh(f'input tap {p[0]} {p[1]}')
+        time.sleep(3)
+        installe(APK, '-r')
+        version = re.search(r'versionName=(\S+)', sh(f'dumpsys package {PAQUET}') + 'versionName=?')[1]
+        verifie(version == VERSION and premier_ecran() == 'calcul', f'la version {version} s’installe par-dessus l’ancienne')
+        touche('Liste', bas=.3)
+        voit('240 × 220')
+        print('ok    la mise à jour garde la liste', flush=True)
+    adb('uninstall', PAQUET)
+
+adb('logcat', '-c')
+installe(APK)
+vu = premier_ecran()
+pret, ancien = vu == 'calcul', vu == 'ancien'
 if ancien:
     photo('1-mise-a-jour')
     print('ok    le moteur de page de ce téléphone est trop ancien : l’application le dit', flush=True)
@@ -147,11 +210,7 @@ else:
     p = descend('Ajouter à la liste')
     sh(f'input tap {p[0]} {p[1]}')
     time.sleep(2)
-    for _ in range(12):
-        if cherche('Liste', 0, 0, .3):
-            break
-        sh(f'input swipe {L//2} {int(H*.35)} {L//2} {int(H*.9)} 200')
-        time.sleep(.6)
+    monte('Liste')
     touche('Liste', bas=.3)
     voit('240 × 220')
     photo('4-liste')
@@ -164,17 +223,45 @@ else:
     sh('input keyevent KEYCODE_BACK')
     time.sleep(2)
 
+    monte('Moteurs', exact=True)
     touche('Moteurs', exact=True, bas=.3)
     voit('Accessoires par moteur')
-    photo('5b-accessoires')
-    p = descend('Ma photo')
-    sh(f'input tap {p[0]} {p[1]}')
+    photo('6-accessoires')
+    p = descend('Couronne et roue')
+    photo('7-images')
+    sh(f'input tap {p[0]} {p[1]}')  # the picture carries the name of the part
+    voit('Changer la photo')
+    photo('8-grande-image')
+    adb('push', 'images/essai.png', '/sdcard/Pictures/essai.png')
+    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/essai.png')
+    sh('content call --uri content://media --method scan_volume --arg external_primary')
+    touche('Changer la photo')
     time.sleep(5)
-    photo('5c-photo')
-    verifie(re.search('documentsui|photopicker|PhotoPicker|ChooserActivity|ResolverActivity|gallery|providers.media', sh('dumpsys activity activities | grep -i resumed'), re.I), '« Ma photo » ouvre les images du téléphone')
+    devant = sh('dumpsys activity activities | grep -i resumed')
+    verifie(PAQUET not in devant.split('ResumedActivity')[-1] or re.search('Chooser|Resolver', devant), '« Changer la photo » ouvre les images du téléphone')
     sh('input keyevent KEYCODE_BACK')
     time.sleep(3)
-    voit('Accessoires par moteur')
+    verifie(cherche('Changer la photo', 10), 'sans choisir de photo, on revient à la grande image')
+    touche('Changer la photo')
+    time.sleep(4)
+    p = disque()
+    photo('9-choix')
+    verifie(p, 'la photo d’essai est proposée')
+    for _ in range(4):  # the list of pictures may still be moving when it is touched
+        sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 90')  # as long as a finger
+        if cherche('Remettre l’image d’origine', 6):
+            break
+        p = disque() or p
+    voit('Remettre l’image d’origine')
+    time.sleep(3)
+    photo('10-ma-photo')
+    verifie(disque(5), 'la photo choisie remplace l’image')
+    touche('Remettre l’image d’origine')
+    time.sleep(2)
+    verifie(not disque(3) and cherche('Changer la photo', 10), 'l’image d’origine revient')
+    sh('input keyevent KEYCODE_BACK')
+    time.sleep(2)
+    verifie(not cherche('Fermer', 0) and cherche('Couronne et roue', 5), 'le bouton retour ferme la grande image sans quitter la page')
 
     sh(f'am force-stop {PAQUET}')
     demarre()
@@ -185,7 +272,7 @@ else:
 
     sh('settings put system user_rotation 1')
     time.sleep(4)
-    photo('6-couche')
+    photo('11-couche')
     L, H = H, L
     voit('Liste des rideaux')
     L, H = H, L
@@ -196,10 +283,15 @@ else:
         sh('cmd uimode night yes')
         time.sleep(5)
         demarre()
-        voit('Liste des rideaux')
-        touche('Calcul', exact=True, bas=.3)
-        voit('Moteur 25 Nm')
-        photo('7-nuit')
+        time.sleep(4)
+        photo('12-nuit')
+        clairs = [r + v + b > 600 for x, y, r, v, b in couleurs(16)]
+        if int(WEBVIEW.split('.')[0]) >= 105:  # before, the page engine does not follow the phone's colours
+            verifie(sum(clairs) < .2 * len(clairs), 'la page passe en sombre avec le téléphone')
+        sh(f'am force-stop {PAQUET}')
+        demarre()
+        voit('Moteur 25 Nm', secondes=60)
+        photo('13-nuit-calcul')
         sh('cmd uimode night no')
         time.sleep(3)
 

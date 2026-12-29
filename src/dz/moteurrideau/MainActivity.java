@@ -96,8 +96,15 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // the page first closes a picture shown large, if there is one
+        web.evaluateJavascript("!!(self.retour&&self.retour())", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String ferme) {
+                if ("true".equals(ferme)) return;
+                if (web.canGoBack()) web.goBack();
+                else finish();
+            }
+        });
     }
 
     @Override
@@ -107,7 +114,7 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** Lets "Ma photo" open the phone's pictures: without this a WebView ignores the button. */
+    /** Lets "Changer la photo" open the phone's pictures: without this a WebView ignores the button. */
     public class Photos extends WebChromeClient {
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> reponse, FileChooserParams p) {
@@ -140,7 +147,7 @@ public class MainActivity extends Activity {
             Uri u = request.getUrl();
             if (!u.toString().startsWith(SITE)) return vide();
             String f = u.getPath() == null ? "" : u.getPath().substring(1);
-            String type = f.endsWith(".html") ? "text/html" : f.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
+            String type = f.endsWith(".html") ? "text/html" : f.endsWith(".woff2") ? "font/woff2" : f.endsWith(".webp") ? "image/webp" : "application/octet-stream";
             try {
                 return new WebResourceResponse(type, f.endsWith(".html") ? "utf-8" : null, getAssets().open(f));
             } catch (IOException e) {
