@@ -79,6 +79,7 @@ jobs:
   publier:
     name: Publier la version
     needs: essai
+    if: github.ref == 'refs/heads/main' # another branch is only for trying
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

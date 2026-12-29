@@ -21,5 +21,11 @@ assert s.count('id="vieux"') == 1
 assert not re.search(r'(?:src|href)="https://fonts|@import|url\(https?:', s), 'something would still be loaded from the internet'
 dest.mkdir(parents=True, exist_ok=True)
 (dest / 'index.html').write_text(s, encoding='utf8')
+# the pictures of the parts
+images = re.search(r"const KIND='([^']+)'", s)[1].split()
+assert len(images) >= 39, images
+(dest / 'img').mkdir(exist_ok=True)
+for k in images:
+    shutil.copy(f'page/img/{k}.webp', dest / 'img')
 for k in plage:
     shutil.copy(f'polices/cairo-{k}.woff2', dest)

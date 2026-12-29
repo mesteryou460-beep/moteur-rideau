@@ -89,6 +89,16 @@ def descend(mots, **k):
     rate(f'« {mots} » introuvable en descendant')
 
 
+def monte(mots, **k):
+    """Scrolls back up until the words are near the top of the screen."""
+    for _ in range(25):
+        if cherche(mots, 0, 0, .3, **k):
+            return
+        sh(f'input swipe {L//2} {int(H*.35)} {L//2} {int(H*.9)} 200')
+        time.sleep(.6)
+    rate(f'« {mots} » introuvable en remontant')
+
+
 def page():
     """Place taken by the page itself."""
     return next((n[2:] for n in ecran() if n[1] == 'android.webkit.WebView'), None)
@@ -115,6 +125,9 @@ pret = ancien = None
 while time.time() < fin and not (pret or ancien):
     mots = ' '.join(n[0] for n in ecran())
     pret, ancien = 'Moteur 25 Nm' in mots, 'Mise à jour nécessaire' in mots
+    if not (pret or ancien) and PAQUET not in sh('dumpsys window windows | grep -i mCurrentFocus') + sh('dumpsys activity activities | grep -i resumed'):
+        demarre()  # a phone still starting may put its home screen back in front
+        time.sleep(3)
 if ancien:
     photo('1-mise-a-jour')
     print('ok    le moteur de page de ce téléphone est trop ancien : l’application le dit', flush=True)
@@ -147,11 +160,7 @@ else:
     p = descend('Ajouter à la liste')
     sh(f'input tap {p[0]} {p[1]}')
     time.sleep(2)
-    for _ in range(12):
-        if cherche('Liste', 0, 0, .3):
-            break
-        sh(f'input swipe {L//2} {int(H*.35)} {L//2} {int(H*.9)} 200')
-        time.sleep(.6)
+    monte('Liste')
     touche('Liste', bas=.3)
     voit('240 × 220')
     photo('4-liste')
@@ -164,17 +173,38 @@ else:
     sh('input keyevent KEYCODE_BACK')
     time.sleep(2)
 
+    monte('Moteurs', exact=True)
     touche('Moteurs', exact=True, bas=.3)
     voit('Accessoires par moteur')
-    photo('5b-accessoires')
-    p = descend('Ma photo')
-    sh(f'input tap {p[0]} {p[1]}')
+    photo('6-accessoires')
+    p = descend('Couronne et roue')
+    photo('7-images')
+    sh(f'input tap {p[0]} {p[1] - int(.09 * H)}')  # the picture is above its name
+    voit('Voir la vraie photo chez Oasis') if not cherche('Changer la photo', 8) else None
+    photo('8-grande-image')
+    adb('push', 'images/essai.png', '/sdcard/Pictures/essai.png')
+    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/essai.png')
+    touche('Changer la photo')
     time.sleep(5)
-    photo('5c-photo')
-    verifie(re.search('documentsui|photopicker|PhotoPicker|ChooserActivity|ResolverActivity|gallery|providers.media', sh('dumpsys activity activities | grep -i resumed'), re.I), '« Ma photo » ouvre les images du téléphone')
+    photo('9-choix')
+    devant = sh('dumpsys activity activities | grep -i resumed')
+    verifie(PAQUET not in devant.split('ResumedActivity')[-1] or re.search('Chooser|Resolver', devant), '« Changer la photo » ouvre les images du téléphone')
+    p = cherche('essai.png', 12) or cherche('essai', 1)
+    if p:
+        sh(f'input tap {p[0]} {p[1]}')
+        time.sleep(4)
+        voit('Remettre l’image d’origine')
+        photo('10-ma-photo')
+        print('ok    la photo choisie remplace l’image', flush=True)
+        touche('Remettre l’image d’origine')
+    else:
+        print('--    image d’essai introuvable dans le choix de ce téléphone', flush=True)
+        sh('input keyevent KEYCODE_BACK')
+        time.sleep(3)
+    verifie(cherche('Changer la photo', 10), 'l’image est toujours ouverte')
     sh('input keyevent KEYCODE_BACK')
-    time.sleep(3)
-    voit('Accessoires par moteur')
+    time.sleep(2)
+    verifie(not cherche('Fermer', 0) and cherche('Couronne et roue', 5), 'le bouton retour ferme la grande image sans quitter la page')
 
     sh(f'am force-stop {PAQUET}')
     demarre()
@@ -185,7 +215,7 @@ else:
 
     sh('settings put system user_rotation 1')
     time.sleep(4)
-    photo('6-couche')
+    photo('11-couche')
     L, H = H, L
     voit('Liste des rideaux')
     L, H = H, L
@@ -199,7 +229,7 @@ else:
         voit('Liste des rideaux')
         touche('Calcul', exact=True, bas=.3)
         voit('Moteur 25 Nm')
-        photo('7-nuit')
+        photo('12-nuit')
         sh('cmd uimode night no')
         time.sleep(3)
 
