@@ -150,8 +150,8 @@ tr.weak td{color:var(--soft);font-weight:400}tr.best td{background:var(--hot);bo
 .own{display:flex;padding-bottom:6px}.own>*{margin-inline-end:20px}
 .acc{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px;padding:12px 0 0;margin:0}.acc li{display:grid;gap:3px;align-content:start;min-width:0}
 .ph{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:pointer}.ph img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
-.acc b{font-size:15px;line-height:1.3;padding-top:4px}.acc small{line-height:1.35}.acc small bdi.wrap{display:block}.pb{display:flex;flex-wrap:wrap;align-items:center}.pb>*{margin-inline-end:18px}
-.phb{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.phb input{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.phb:focus-within,.ph:focus-visible,.th:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.acc b{font-size:15px;line-height:1.3;padding-top:4px}.acc small{line-height:1.35}.acc small bdi.wrap{display:block}[dir=rtl] .acc small bdi.wrap{text-align:right}.pb{display:flex;flex-wrap:wrap;align-items:center}.pb>*{margin-inline-end:18px}
+.phb{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.phb input{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.ph:focus-visible,.th:focus-visible{outline:3px solid var(--hot);outline-offset:2px}.phb:has(:focus-visible){outline:3px solid var(--hot);outline-offset:2px}#big h3{outline:0}
 .tn{display:grid;grid-template-columns:60px 1fr;gap:10px;align-items:start}.tn>span{min-width:0}.tn small{display:block}.th{flex:none;width:60px;padding:0;border:1px solid var(--line);border-radius:5px;background:#fff;overflow:hidden;cursor:pointer}.th img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
 #big{border:0;border-radius:12px;padding:0 18px 14px;width:calc(100% - 24px);max-width:560px;background:var(--bg);color:var(--ink)}#big::backdrop{background:rgb(8 20 34/.72)}#big>img{display:block;width:calc(100% + 36px);margin:0 -18px 14px;aspect-ratio:4/3;object-fit:contain;background:#fff}#big h3{margin:0 0 4px}#big p{margin:0;padding:4px 0}#big .btn{margin-inline-start:auto;margin-inline-end:0}
 .brt th{font-size:17px;font-weight:700;color:var(--ink);vertical-align:top;padding:10px 12px 10px 0;border-top:1px solid var(--line);width:1%;white-space:nowrap}.brt td:first-of-type{font-weight:400;font-size:16px}.brt td b{font-size:17px}.brt td{vertical-align:top}.brt td:last-child{font-size:18px;font-weight:800;white-space:nowrap}[dir=rtl] .brt th{padding:10px 0 10px 12px}
@@ -411,7 +411,7 @@ const pick=k=>`<label class="phb">${t('phchg')}<input type="file" accept="image/
 function openPic(k,n,r){
   const d=$('big');d.dataset.k=k;d.dataset.n=n;d.dataset.r=r||'';
   document.body.append($('toast'));
-  d.innerHTML=`<img src="${srcOf(k)}" alt=""><h3>${esc(n)}</h3>${r?`<p><bdi class="wrap" dir="ltr">${refH(esc(r))}</bdi></p>`:''}${SEE[k]?`<p><a href="${esc(oasis(SEE[k]))}">${t('phsee')}</a></p>`:''}<div class="pb">${pick(k)}<button type="button" class="btn" data-close>${t('close')}</button></div>`;
+  d.innerHTML=`<img src="${srcOf(k)}" alt=""><h3 tabindex="-1" autofocus>${esc(n)}</h3>${r?`<p><bdi class="wrap" dir="ltr">${refH(esc(r))}</bdi></p>`:''}${SEE[k]?`<p><a href="${esc(oasis(SEE[k]))}">${t('phsee')}</a></p>`:''}<div class="pb">${pick(k)}<button type="button" class="btn" data-close>${t('close')}</button></div>`;
   if(!d.open)d.showModal();
 }
 const myPhotos=()=>KIND.filter(photoOf);
