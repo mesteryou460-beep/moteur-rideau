@@ -30,17 +30,26 @@ import java.io.IOException;
 public class MainActivity extends Activity {
     /** Address Google reserves for pages stored in an app. Nothing is fetched from it. */
     private static final String SITE = "https://appassets.androidplatform.net/";
-    private WebView web;
+    private LinearLayout cadre;
+    private WebView web; // null when Android has taken its memory back while the app was hidden
+    private boolean visible;
+    private int chutes; // times the page's engine broke down by itself
     private ValueCallback<Uri[]> choix; // the page waiting for a picture
     private static final int PHOTO = 1;
-    private boolean perdue; // Android has closed the page to take its memory back
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        cadre = cadre();
+        setContentView(cadre);
+        page(state);
+    }
+
+    /** Puts the page in its place, where it was if Android gives its state back. */
+    private void page(Bundle state) {
         web = new WebView(this);
         web.setBackgroundColor(getResources().getColor(R.color.fond));
-        setContentView(cadre());
+        cadre.addView(web, 1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true); // keeps the list of shutters on the phone
@@ -51,11 +60,32 @@ public class MainActivity extends Activity {
         if (state == null || web.restoreState(state) == null) web.loadUrl(SITE + "index.html");
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
+        if (web == null) page(null);
+    }
+
+    @Override
+    protected void onStop() {
+        visible = false;
+        super.onStop();
+    }
+
+    private void enlever() {
+        if (web == null) return;
+        cadre.removeView(web);
+        web.destroy();
+        web = null;
+        choix = null;
+    }
+
     /**
      * The page between two strips. From Android 15 an app is drawn under the status bar, the
      * navigation bar and the keyboard, so the strips take their height. On older phones they stay at 0.
      */
-    private View cadre() {
+    private LinearLayout cadre() {
         LinearLayout cadre = new LinearLayout(this);
         cadre.setOrientation(LinearLayout.VERTICAL);
         cadre.setBackgroundColor(getResources().getColor(R.color.fond));
@@ -63,7 +93,6 @@ public class MainActivity extends Activity {
         haut.setBackgroundColor(getResources().getColor(R.color.tete));
         bas.setBackgroundColor(getResources().getColor(R.color.pied));
         cadre.addView(haut, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
-        cadre.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         cadre.addView(bas, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         cadre.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
@@ -93,17 +122,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        if (!perdue) web.saveState(state);
+        if (web != null) web.saveState(state);
     }
 
     @Override
     public void onBackPressed() {
+        if (web == null) {
+            finish();
+            return;
+        }
         // the page first closes a picture shown large, if there is one
         web.evaluateJavascript("!!(self.retour&&self.retour())", new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String ferme) {
                 if ("true".equals(ferme)) return;
-                if (web.canGoBack()) web.goBack();
+                if (web != null && web.canGoBack()) web.goBack();
                 else finish();
             }
         });
@@ -111,8 +144,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        ((ViewGroup) web.getParent()).removeView(web);
-        web.destroy();
+        enlever();
         super.onDestroy();
     }
 
@@ -144,10 +176,16 @@ public class MainActivity extends Activity {
 
     /** Serves the files of the app, and opens every other link in the phone's browser. */
     public class Pages extends WebViewClient {
-        /** Android 8 and later. Without this the whole app closes when the phone is short of memory; the list is already saved. */
+        /**
+         * Android 8 and later. Without this the whole app closes when the phone is short of memory.
+         * The list is already saved: the page is simply made again, at once or when the app is shown.
+         */
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail pourquoi) {
-            perdue = true;
-            if (!isFinishing()) recreate();
+            if (pourquoi.didCrash() && ++chutes > 2) return false;
+            if (view == web) {
+                enlever();
+                if (visible) page(null);
+            }
             return true;
         }
 

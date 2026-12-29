@@ -393,7 +393,7 @@ def scenario():
                 sh(f'input tap {onglet[0]} {onglet[1]}')
                 time.sleep(3)
                 photo('14-memoire-reprise')
-                pareils = [a == b for a, b in zip(liste, couleurs(16)) if a[1] > .1 * H]
+                pareils = [a == b for a, b in zip(liste, couleurs(16))]  # the whole screen, strips behind the clock and the bar included
                 verifie(sh(f'pidof {PAQUET}').strip() == avant and sum(pareils) > .97 * len(pareils),
                         'si Android reprend la mémoire de la page, l’application la refait sans se fermer, avec la liste')
             else:
