@@ -6,6 +6,8 @@ Application Android qui dit quel moteur mettre sur un rideau de fenêtre (volet 
 
 <p>
 <img src="images/calcul.png" width="240" alt="Le calcul du moteur">
+<img src="images/accessoires.png" width="240" alt="Les accessoires d'un moteur de 25 Nm, avec leurs images">
+<img src="images/photo.png" width="240" alt="Une image agrandie, avec le bouton pour changer la photo">
 <img src="images/pieces.png" width="240" alt="Le caisson et ses pièces">
 <img src="images/liste.png" width="240" alt="La liste des rideaux">
 </p>
