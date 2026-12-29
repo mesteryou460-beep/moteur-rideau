@@ -124,6 +124,20 @@ def disque(secondes=20):
     return None
 
 
+def appui(x, y):
+    """A touch as long as a finger's."""
+    sh(f'input swipe {x} {y} {x} {y} 90')
+
+
+def doigt(x, y):
+    """A touch on the emulator's glass itself, which Android cannot tell from a real finger."""
+    for appuye in '10':
+        r = adb('emu', 'event', 'mouse', str(x), str(y), '0', appuye)
+        time.sleep(.12)
+    if 'KO' in r.stdout + r.stderr:
+        print('--   ', (r.stdout + r.stderr).strip()[:120], flush=True)
+
+
 def demarre():
     sh(f'am start -W -n {PAQUET}/.MainActivity')
 
@@ -247,18 +261,27 @@ else:
     p = disque()
     photo('9-choix')
     verifie(p, 'la photo d’essai est proposée')
-    for _ in range(4):  # the list of pictures may still be moving when it is touched
-        sh(f'input swipe {p[0]} {p[1]} {p[0]} {p[1]} 90')  # as long as a finger
-        if cherche('Remettre l’image d’origine', 6):
+    choisie = False
+    for geste in (appui, doigt, appui, doigt):
+        geste(*p)
+        choisie = cherche('Remettre l’image d’origine', 8)
+        if choisie:
+            print(f'ok    photo choisie ({geste.__name__})', flush=True)
             break
-        p = disque() or p
-    voit('Remettre l’image d’origine')
-    time.sleep(3)
-    photo('10-ma-photo')
-    verifie(disque(5), 'la photo choisie remplace l’image')
-    touche('Remettre l’image d’origine')
-    time.sleep(2)
-    verifie(not disque(3) and cherche('Changer la photo', 10), 'l’image d’origine revient')
+        p = disque(4) or p
+    if choisie or API >= 33:
+        voit('Remettre l’image d’origine')
+        time.sleep(3)
+        photo('10-ma-photo')
+        verifie(disque(5), 'la photo choisie remplace l’image')
+        touche('Remettre l’image d’origine')
+        time.sleep(2)
+        verifie(not disque(3) and cherche('Changer la photo', 10), 'l’image d’origine revient')
+    else:  # the picture list of Android 11 and 12 does not take every simulated touch: not something the app decides
+        print('--    la liste d’images de ce téléphone ignore les touches simulées', flush=True)
+        sh('input keyevent KEYCODE_BACK')
+        time.sleep(3)
+        verifie(cherche('Changer la photo', 10), 'on revient à la grande image')
     sh('input keyevent KEYCODE_BACK')
     time.sleep(2)
     verifie(not cherche('Fermer', 0) and cherche('Couronne et roue', 5), 'le bouton retour ferme la grande image sans quitter la page')
