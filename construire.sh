@@ -4,8 +4,8 @@
 # Signing: CLE = path of the key file (.jks), MDP = its password. Always the same key, or phones refuse the update.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=1.0   # shown to people
-CODE=1        # +1 for every new version
+VERSION=1.1   # shown to people
+CODE=2        # +1 for every new version
 JAR=${JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 rm -rf sortie/tmp && mkdir -p apk sortie/tmp/{gen,classes}
 python3 preparer.py "$VERSION" sortie/tmp/assets

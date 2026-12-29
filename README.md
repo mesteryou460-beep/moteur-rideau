@@ -13,6 +13,7 @@ Application Android qui dit quel moteur mettre sur un rideau de fenêtre (volet 
 - Choisissez la lame (37, 39, 43, 45, 55… en PVC, alu injecté ou alu extrudé), tapez la largeur et la hauteur.
 - Elle donne le couple en Nm et le moteur à prendre, de 10 à 120 Nm.
 - Elle choisit le caisson tunnel (25, 30 ou 40) et donne toutes les pièces, les coupes et le nombre de barres de 6 m.
+- Pour chaque moteur, elle montre les accessoires avec un dessin de chacun ; vous pouvez mettre la photo de vos pièces.
 - Elle garde la liste de vos rideaux sur le téléphone et l'envoie par WhatsApp ou une autre application.
 
 Elle est en français, en arabe et en anglais, marche sans internet et n'envoie rien à personne.

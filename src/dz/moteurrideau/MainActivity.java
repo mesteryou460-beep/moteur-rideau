@@ -12,6 +12,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -28,6 +30,8 @@ public class MainActivity extends Activity {
     /** Address Google reserves for pages stored in an app. Nothing is fetched from it. */
     private static final String SITE = "https://appassets.androidplatform.net/";
     private WebView web;
+    private ValueCallback<Uri[]> choix; // the page waiting for a picture
+    private static final int PHOTO = 1;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -39,9 +43,9 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true); // keeps the list of shutters on the phone
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
         web.addJavascriptInterface(new Telephone(), "Telephone");
         web.setWebViewClient(new Pages());
+        web.setWebChromeClient(new Photos());
         if (state == null || web.restoreState(state) == null) web.loadUrl(SITE + "index.html");
     }
 
@@ -101,6 +105,32 @@ public class MainActivity extends Activity {
         ((ViewGroup) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
+    }
+
+    /** Lets "Ma photo" open the phone's pictures: without this a WebView ignores the button. */
+    public class Photos extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> reponse, FileChooserParams p) {
+            if (choix != null) choix.onReceiveValue(null);
+            choix = reponse;
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            try {
+                startActivityForResult(Intent.createChooser(i, null), PHOTO);
+            } catch (ActivityNotFoundException e) {
+                choix = null;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int demande, int resultat, Intent data) {
+        if (demande != PHOTO || choix == null) return;
+        choix.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultat, data));
+        choix = null;
     }
 
     /** Serves the files of the app, and opens every other link in the phone's browser. */

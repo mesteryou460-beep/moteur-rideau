@@ -164,6 +164,18 @@ else:
     sh('input keyevent KEYCODE_BACK')
     time.sleep(2)
 
+    touche('Moteurs', exact=True, bas=.3)
+    voit('Accessoires par moteur')
+    photo('5b-accessoires')
+    p = descend('Ma photo')
+    sh(f'input tap {p[0]} {p[1]}')
+    time.sleep(5)
+    photo('5c-photo')
+    verifie(re.search('documentsui|photopicker|PhotoPicker|ChooserActivity|ResolverActivity|gallery|providers.media', sh('dumpsys activity activities | grep -i resumed'), re.I), '« Ma photo » ouvre les images du téléphone')
+    sh('input keyevent KEYCODE_BACK')
+    time.sleep(3)
+    voit('Accessoires par moteur')
+
     sh(f'am force-stop {PAQUET}')
     demarre()
     voit('Moteur 25 Nm', secondes=60)

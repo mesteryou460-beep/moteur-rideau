@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&display=swap" media="print" onload="this.media='all'">
 <style>
 /* White walls and blue shutters; pink only for the motor and what to choose */
-:root{color-scheme:light dark;--bg:#fff;--ink:#12263c;--soft:#4d6076;--line:#d3dce4;--blue:#0f5ca8;--deep:#0b4a8a;--act:#0f5ca8;--hot:#d01657;--tint:#fdeaf1;--wall:#f6f5f1;--slat:#2277c6;--slat2:#0f4c87;--glass:#d9eef9;--glass2:#93c9e6;--metal:#c4ced6;--field:#fff;--care:#ffe49a;--foam:#f1bd48}
+:root{--mt:#c3ccd5;--pt:#4a5664;color-scheme:light dark;--bg:#fff;--ink:#12263c;--soft:#4d6076;--line:#d3dce4;--blue:#0f5ca8;--deep:#0b4a8a;--act:#0f5ca8;--hot:#d01657;--tint:#fdeaf1;--wall:#f6f5f1;--slat:#2277c6;--slat2:#0f4c87;--glass:#d9eef9;--glass2:#93c9e6;--metal:#c4ced6;--field:#fff;--care:#ffe49a;--foam:#f1bd48}
 @media(prefers-color-scheme:dark){:root{--bg:#0c1826;--ink:#e9f0f7;--soft:#a3b6c9;--line:#2a3e55;--blue:#16518f;--deep:#0d3661;--act:#7cbcf5;--hot:#ff78a8;--tint:#3a1a2b;--wall:#1b2e45;--slat:#3c8cd6;--slat2:#1d558c;--glass:#ffd883;--glass2:#efa450;--metal:#6f8398;--field:#14263a;--care:#4b3b0e}}
 @supports(color:light-dark(red,red)){:root{--bg:light-dark(#fff,#0c1826);--ink:light-dark(#12263c,#e9f0f7);--soft:light-dark(#4d6076,#a3b6c9);--line:light-dark(#d3dce4,#2a3e55);--blue:light-dark(#0f5ca8,#16518f);--deep:light-dark(#0b4a8a,#0d3661);--act:light-dark(#0f5ca8,#7cbcf5);--hot:light-dark(#d01657,#ff78a8);--tint:light-dark(#fdeaf1,#3a1a2b);--wall:light-dark(#f6f5f1,#1b2e45);--slat:light-dark(#2277c6,#3c8cd6);--slat2:light-dark(#0f4c87,#1d558c);--glass:light-dark(#d9eef9,#ffd883);--glass2:light-dark(#93c9e6,#efa450);--metal:light-dark(#c4ced6,#6f8398);--field:light-dark(#fff,#14263a);--care:light-dark(#ffe49a,#4b3b0e)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -132,6 +132,7 @@ tr.weak td{color:var(--soft);font-weight:400}tr.best td{background:var(--hot);bo
 </style>
   <div id="out">
     <div><dl id="det"></dl><p style="padding-top:16px"><a class="btn" href="#pieces" data-t="seep">Voir le caisson et les pièces</a></p></div>
+    <div id="accw"><h3 id="acch"></h3><p data-t="accn"></p><ul class="acc" id="acc"></ul></div>
     <div><h3 data-t="cmp">Tous les moteurs pour ce rideau</h3><table id="mt"></table></div>
     <form id="add"><h3 id="addh"></h3><label for="wn"><span data-t="name">Nom</span><span class="in"><input id="wn" maxlength="40" autocomplete="off"></span></label>
       <label for="wq"><span data-t="qty">Quantité</span><span class="in"><input id="wq" inputmode="numeric" autocomplete="off" value="1"></span></label>
@@ -146,6 +147,14 @@ tr.weak td{color:var(--soft);font-weight:400}tr.best td{background:var(--hot);bo
 .row b{font-size:20px;line-height:1.2;font-weight:800}.row small{display:block;line-height:1.3}.row em{font-style:normal;text-align:end;font-weight:700;line-height:1.25}
 .grp h3{padding-bottom:6px;border-bottom:1.5px solid var(--ink)}.grp .row:first-of-type{border-top:0}
 .own{display:flex;gap:20px;padding-bottom:6px}
+.acc{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px;padding:12px 0 0;margin:0}.acc li{display:flex;flex-direction:column;gap:3px;min-width:0}
+.acc .ph{display:grid;place-items:center;aspect-ratio:4/3;background:var(--wall);border-radius:8px;overflow:hidden}.acc .ph svg{width:78%;height:auto}.acc .ph img{width:100%;height:100%;object-fit:contain;background:#fff}
+.acc b{font-size:15px;line-height:1.3}.acc small{line-height:1.35}.acc small bdi{display:block}.pb{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:auto}
+.phb{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:700;font-size:15px;cursor:pointer}.phb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.phb:focus-within{outline:3px solid var(--hot)}
+.th{flex:none;width:46px;height:36px;display:grid;place-items:center;background:var(--wall);border-radius:5px;overflow:hidden}.th svg{width:42px;height:auto}.th img{width:100%;height:100%;object-fit:contain;background:#fff}
+.tn{display:flex;gap:10px;align-items:flex-start}.tn>span{min-width:0}.tn small{display:block}
+#byn{display:grid;gap:12px;padding-bottom:28px}#byn h2{margin:0}.nmin{display:grid;gap:4px;max-width:14em}.nmin input{font-size:24px;font-weight:700;min-height:54px}#nms{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}#maxis{max-width:20em}
+
 .mot{display:grid;grid-template-columns:44px 76px 1fr;gap:0 8px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer;font-weight:400}.mot input{width:24px;height:24px;margin:0;accent-color:var(--blue)}.mot b{font-size:20px;font-weight:800}.mot small{display:block;line-height:1.3}.mot:has(input:not(:checked)) b{color:var(--soft);font-weight:600}
 .item{display:grid;grid-template-columns:1fr auto;gap:0 14px;padding:14px 0 4px;border-top:1px solid var(--line)}.tot+.item{border-top:0}.item b{font-size:19px;line-height:1.3}.item strong{font-size:22px;font-weight:800;text-align:end;line-height:1.2}.item strong small{display:block;font-weight:400}.item .own{grid-column:1/-1}
 .tot{background:var(--blue);color:#fff;border-radius:8px;padding:14px 18px 16px;display:grid;gap:8px}.tot ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 28px;font-size:24px;font-weight:800;line-height:1.3}
@@ -188,7 +197,10 @@ tr.weak td{color:var(--soft);font-weight:400}tr.best td{background:var(--hot);bo
     <div class="two"><label for="lk"><span data-t="kgs">Poids</span><span class="in"><input id="lk" inputmode="decimal" autocomplete="off"><i>kg/m²</i></span></label><label for="lw"><span data-t="lmx">Largeur maximum</span><span class="in"><input id="lw" inputmode="decimal" autocomplete="off"><i>m</i></span></label></div>
     <p id="fle" role="alert" hidden></p><button class="btn" data-t="savel">Enregistrer la lame</button></form></details>
   <p class="src" id="srcl"></p><small class="where"></small></main>
-<main id="v-moteurs" class="page" hidden><h2 data-t="motl">Tous les moteurs</h2><p data-t="motn"></p><div class="libs" id="mlib"></div>
+<main id="v-moteurs" class="page" hidden><section id="byn"><h2 data-t="bynh">Accessoires par moteur</h2>
+    <label for="nmin" class="nmin"><span data-t="nmin">Couple du moteur</span><span class="in"><input id="nmin" inputmode="decimal" autocomplete="off"><i>Nm</i></span></label>
+    <div class="chips" id="nms"></div><p id="nmbad" class="care" data-t="nmbad" hidden></p><div class="seg" id="maxis"></div><p id="mcls"></p><ul class="acc" id="macc"></ul></section>
+  <h2 data-t="motl">Tous les moteurs</h2><p data-t="motn"></p><div class="libs" id="mlib"></div>
   <details id="nm2"><summary data-t="addmot">Ajouter un moteur</summary><form id="fm" class="form">
     <label for="mn"><span data-t="mname">Marque ou modèle</span><span class="in"><input id="mn" maxlength="30" autocomplete="off" required></span></label>
     <div class="two"><label for="mt1"><span data-t="tq">Couple</span><span class="in"><input id="mt1" inputmode="decimal" autocomplete="off"><i>Nm</i></span></label><label for="mr"><span data-t="spd">Vitesse</span><span class="in"><input id="mr" inputmode="decimal" autocomplete="off"><i data-t="rpm">tr/min</i></span></label></div>
@@ -236,7 +248,12 @@ which:['Quel caisson ?','Which box?','أي كيسون؟'],upto:['jusqu’à {x}'
 psmall:['Caisson {a} trop petit : {x} de haut maximum avec cette lame.','Box {a} is too small: {x} high at most with this slat.','كيسون {a} صغير: أقصى ارتفاع {x} مع هذه اللامة.'],pwide:['Oasis limite le rideau en caisson tunnel à 450 cm de large.','Oasis limits a tunnel box shutter to 450 cm wide.','Oasis يحدد عرض الريدو في كيسون تونال بـ 450 cm.'],
 gc:['Caisson tunnel','Tunnel box','كيسون تونال'],ga:['Axe et moteur','Tube and motor','المحور والموتور'],gr:['Rideau','Shutter','الريدو'],gs:['Côtés et commande','Sides and control','الجوانب والتحكم'],
 pcais:['Caisson tunnel {a}','Tunnel box {a}','كيسون تونال {a}'],pjoue:['Joues de caisson {a}','End plates for box {a}','جوانب الكيسون {a} (joues)'],psf:['Sous-face {a}','Bottom cover {a}','Sous-face {a} (الغطاء السفلي)'],ppre:['Précadre alu','Aluminium sub-frame','إطار أولي ألمنيوم (précadre)'],peq:['Équerres de précadre','Sub-frame corners','زوايا الإطار الأولي'],
-paxe:['Axe octo {a}, épaisseur {b}','Octagonal tube {a}, {b} thick','محور octo {a}، سمك {b}'],paxr:['Axe rond Ø {a}','Round tube Ø {a}','محور دائري Ø {a}'],pmot:['Moteur {a} avec couronne et roue axe {b}','Motor {a} with crown and drive for tube {b}','موتور {a} مع couronne وroue {b}'],psup:['Support moteur','Motor bracket','حامل الموتور'],ptl:['Tandem léger {a}','Light tandem {a}','Tandem خفيف {a}'],pth:['Tandem lourd {a}','Heavy tandem {a}','Tandem ثقيل {a}'],pman:['Manchon rond','Round sleeve','Manchon دائري'],pcou:['Coussinet à broche, vis et goupille','Pin bush with screw and split pin','Coussinet مع برغي وgoupille'],prou:['Support roulement à bride','Flanged bearing bracket','حامل رولمان à bride'],ppal:['Plaque pliante avec palier 70','Folding plate with 70 bearing','صفيحة قابلة للطي مع palier 70'],pemb:['Embout avec roulement, axe {a}','End cap with bearing, tube {a}','Embout مع رولمان، محور {a}'],
+paxe:['Axe octo {a}, épaisseur {b}','Octagonal tube {a}, {b} thick','محور octo {a}، سمك {b}'],paxr:['Axe rond Ø {a}','Round tube Ø {a}','محور دائري Ø {a}'],pmot:['Moteur tubulaire {a}','Tubular motor {a}','موتور أنبوبي {a}'],accm:['Accessoires pour le moteur {a}','Accessories for the {a} motor','ملحقات الموتور {a}'],accn:['Pour ce rideau : son poids, sa largeur et son axe. Les dessins montrent la forme de la pièce ; vous pouvez mettre la photo de la vôtre.','For this shutter: its weight, width and tube. The drawings show the shape of each part; you can put a photo of yours instead.','حسب هذا الريدو: وزنه وعرضه ومحوره. الرسومات تبين شكل القطعة، ويمكنك وضع صورة قطعتك.'],
+bynh:['Accessoires par moteur','Accessories by motor','ملحقات كل موتور'],nmin:['Couple du moteur','Motor torque','عزم الموتور'],nmbad:['Entrez un couple entre 3 et 300 Nm.','Enter a torque from 3 to 300 Nm.','أدخل عزما بين 3 و 300 Nm.'],
+mcls:['Montage pour un tablier jusqu\u2019à environ {k} kg. Pour les quantités exactes, faites le calcul avec vos dimensions.','Set-up for a curtain up to about {k} kg. For exact quantities, run the calculator with your sizes.','تركيب لتابلية حتى حوالي {k} kg. للكميات المضبوطة، احسب بمقاساتك.'],mbig:['Au-delà de 120 Nm, demandez au vendeur du moteur.','Above 120 Nm, ask the motor seller.','فوق 120 Nm، اسأل بائع الموتور.'],
+myph:['Ma photo','My photo','صورتي'],phchg:['Changer','Change','تغيير'],phdel:['Retirer','Remove','حذف'],phbad:['Photo non gardée','Photo not saved','لم تُحفظ الصورة'],bywid:['selon la largeur','depends on width','حسب العرض'],
+pcour:['Couronne et roue d\u2019adaptation, axe {a}','Crown and drive wheel, tube {a}','Couronne و roue للمحور {a}'],
+psup:['Support moteur','Motor bracket','حامل الموتور'],ptl:['Tandem léger {a}','Light tandem {a}','Tandem خفيف {a}'],pth:['Tandem lourd {a}','Heavy tandem {a}','Tandem ثقيل {a}'],pman:['Manchon rond','Round sleeve','Manchon دائري'],pcou:['Coussinet à broche, vis et goupille','Pin bush with screw and split pin','Coussinet مع برغي وgoupille'],prou:['Support roulement à bride','Flanged bearing bracket','حامل رولمان à bride'],ppal:['Plaque pliante avec palier 70','Folding plate with 70 bearing','صفيحة قابلة للطي مع palier 70'],pemb:['Embout avec roulement, axe {a}','End cap with bearing, tube {a}','Embout مع رولمان، محور {a}'],
 plam:['Lames {a}','Slats {a}','لامات {a}'],pes:['Profils S autobloquants','Self-locking S strips','قطع S ذاتية القفل'],pfin:['Lame finale','Bottom slat','اللامة الأخيرة (finale)'],pel:['Embouts de lame','Slat end clips','embouts اللامات'],pbut:['Butées de lame finale','Bottom slat stops','butées اللامة الأخيرة'],pai:['Attaches inox souples','Flexible steel straps','أربطة inox مرنة'],pal:['Attaches légères 8 kg','Light fasteners 8 kg','Attaches خفيفة 8 kg'],pah:['Attaches lourdes 15 kg','Heavy fasteners 15 kg','Attaches ثقيلة 15 kg'],
 pgl:['Glissières pour lame de {a}','Side guides for {a} slats','مجاري للامة سمك {a} (glissières)'],pjb:['Joint brosse','Brush seal','فرشاة المجاري (joint brosse)'],ptu:['Tulipes légères','Light funnels','Tulipes خفيفة'],ptg:['Tulipes à galet lourdes','Heavy roller funnels','Tulipes à galet ثقيلة'],pint:['Interrupteur montée et descente','Up and down switch','قاطع صعود ونزول'],
 pair:['1 paire','1 pair','زوج واحد'],pairs:['{n} paires','{n} pairs','{n} زوج'],pairsf:['','','{n} أزواج'],bar1:['1 barre de {x} m','1 bar of {x} m','بارة واحدة {x} m'],bars:['{n} barres de {x} m','{n} bars of {x} m','{n} بارة {x} m'],barsf:['','','{n} بارات {x} m'],pheavy:['{k} kg, c’est trop pour un caisson 25 (54 kg maximum).','{k} kg is too much for a 25 box (54 kg at most).','{k} kg كثير على كيسون 25 (أقصاه 54 kg).'],over:['plus long qu’une barre','longer than a bar','أطول من البارة'],
@@ -310,7 +327,13 @@ function kitText(it,res){ // the ready-made kit for this weight, and how its mot
   const k=kitOf(it,res.kg),nm=v=>iso(v+'\u00a0Nm'),m=KITNM[k],b=res.best?.nm;if(!k)return'';
   return t('kitl',{n:t(k),m:nm(m.join('/'))})+(!b||b>=m[0]&&b<=m[m.length-1]?'':' '+t(b<m[0]?'kitok':'kitlo',{b:nm(f0(b))}));
 }
-const KIND='pcais pjoue psf ppre peq pps pcl paxe paxr pmot psup psupm pcou padp ptl pth pemb pman prou ppal ppl plam pes pfin pel pbut pai pal pah pgl pjb ptu ptg psm pint'.split(' ');
+const KIND='pcais pjoue psf ppre peq pps pcl paxe paxr pmot pcour psup psupm pcou padp ptl pth pemb pman prou ppal ppl plam pes pfin pel pbut pai pal pah pgl pjb ptu ptg psm pint'.split(' ');
+function ends(kg,a){ // what holds the motor and the far end of the tube, for this weight and tube
+  const mid=kg<=54,big=kg>25,o=[mid&&a<70?['psup','K009-09']:['psupm','']];
+  if(a===70)o.push(['pth','K0550-70'],['ppal','K0502-19']);else if(a===40)o.push(['pth','K0550-40'],['pman','K0708-08']);
+  else if(a===60)o.push(...(!big?[['ptl','K0740-60'],['pman','K0708-08']]:mid?[['pcou','B104A'],['padp','K0660-40'],['pman','K0708-08']]:[['pth','K0550-60'],['prou','0517-10 GR']]));else o.push(['pemb','']);
+  return o;
+}
 function parts(it,r){ // everything one shutter needs; cuts are [length, count]
   const l=it.lm,c=boxOf(it,r.kg),B=BOX[c],{app,jeu,bar}=cut(),kg=r.kg,big=kg>25,a=it.axe,L=it.L,H=it.H,w=L-jeu,lock=it.fix==='v',per=n=>Math.max(2,lock?2+Math.max(0,Math.ceil((L-1400)/800)):Math.ceil(L/500),Math.ceil(kg/n)),out=[];
   const add=(g,k,o,ref,x)=>out.push({g,k,n:t(k,o),ref:/^(K\d|B\d|\d)/.test(ref)?'Oasis '+ref:ref,...x}),q=n=>({q:n}),pr=n=>({q:n,pair:1}),len=(b,...cuts)=>({bar:b,cuts});
@@ -318,10 +341,8 @@ function parts(it,r){ // everything one shutter needs; cuts are [length, count]
   if(it.pre){const door=H>=1900,at=v=>Math.ceil(v/800)+1;add('gc','ppre',{},'Oasis',len(6000,[L,door?1:2],[H,2]));add('gc','peq',{},'K0612-12',q(door?2:4));add('gc','pps',{},'K0512-02',q(2*at(H)+(door?0:at(L))));add('gc','pcl',{},'K0605-36, K0605-50',q(0))}
   if(a>70)add('ga','paxr',{a},'',len(6000,[L+2*app-100,1]));else add('ga','paxe',{a,b:iso((a===70?f0x(1.2):a===60&&big?'1':f0x(.6))+'\u00a0mm')},{40:'K0440-06',60:big?'K0460-10':'K0460-06',70:'Oasis'}[a]||'',len(6000,[L+2*app-100,1]));
   if(r.best)add('ga','pmot',{a:iso(f0(r.best.nm)+'\u00a0Nm'),b:a},r.best.own?esc(r.best.n):r.best.ex.split(', ').filter(x=>/GLB|LAMSTOR|Cherubini|2MP|Oasis/.test(x)).join(', '),q(1));
-  const kit=(...x)=>x.forEach(([k,ref])=>add('ga',k,{a},ref,q(1))),mid=kg<=54;
-  kit(mid&&a<70?['psup','K009-09']:['psupm','']);
-  if(a===70)kit(['pth','K0550-70'],['ppal','K0502-19']);else if(a===40)kit(['pth','K0550-40'],['pman','K0708-08']);
-  else if(a===60)kit(...(!big?[['ptl','K0740-60'],['pman','K0708-08']]:mid?[['pcou','B104A'],['padp','K0660-40'],['pman','K0708-08']]:[['pth','K0550-60'],['prou','0517-10 GR']]));else kit(['pemb','']);
+  if(r.best)add('ga','pcour',{a},'',q(1));
+  for(const[k,ref]of ends(kg,a))add('ga',k,{a},ref,q(1));
   add('ga','ppl',{},'K0511-10, K0502-18',q(2));
   add('gr','plam',{a:`${esc(l.n)} ${low(matT(l.mat))}`},(LAMES.find(x=>x.id===it.lame)?.src.match(/^(.*?) \(Algérie\)/)?.[1]||'').replace(' et ',', '),{...len(bar,[w,r.n]),kg:it.kg*l.p*bar/1e6,s:withS(l)});if(isS(l))add('gr','pes',{},'',len(bar,[w,r.n]));add('gr','pfin',{},'Kernou',len(6000,[w,1]));add('gr','pel',{},'IAS',q(2*r.n));add('gr','pbut',{},'Kernou',pr(1));
   add('gr',...(big?['pah',{},'K0860-02',q(per(15))]:lock?['pal',{},'K0703-10',q(per(8))]:['pai',{},'K0802-10',q(per(5))]));
@@ -338,8 +359,105 @@ function total(list){ // the same parts of several shutters added up: [[item, re
   const m=new Map;for(const[it,r]of list)for(const p of parts(it,r)){const id=p.n+p.ref,o=m.get(id)||{...p,q:0,cuts:p.cuts&&[]};m.set(id,o);if(p.cuts)for(const[a,n]of p.cuts){const x=o.cuts.find(y=>y[0]===a);x?x[1]+=n*it.q:o.cuts.push([a,n*it.q])}else o.q+=p.q*it.q}
   for(const o of m.values())o.cuts?.sort((a,b)=>b[0]-a[0]);return[...m.values()].sort((a,b)=>KIND.indexOf(a.k)-KIND.indexOf(b.k)||a.n.localeCompare(b.n));
 }
-const bon=(ps,sum)=>['gc','ga','gr','gs'].map(g=>`<table class="bon"><caption>${t(g)}</caption><tbody>${ps.filter(p=>p.g===g).map(p=>{const[a,b]=qty(p,sum);return`<tr><td>${p.n}${p.ref?`<small><bdi class="wrap" dir="ltr">${p.ref}</bdi></small>`:''}</td><td>${a}${b?`<small>${b.replace('\n','<br>')}</small>`:''}</td></tr>`}).join('')}</tbody></table>`).join('');
+const bon=(ps,sum)=>['gc','ga','gr','gs'].map(g=>`<table class="bon"><caption>${t(g)}</caption><tbody>${ps.filter(p=>p.g===g).map(p=>{const[a,b]=qty(p,sum);return`<tr><td><div class="tn"><i class="th">${pic(p.k)}</i><span>${p.n}${p.ref?`<small><bdi class="wrap" dir="ltr">${p.ref}</bdi></small>`:''}</span></div></td><td>${a}${b?`<small>${b.replace('\n','<br>')}</small>`:''}</td></tr>`}).join('')}</tbody></table>`).join('');
 const colon=()=>S.lang?': ':' : ',plain=x=>x.replace(/[\u2066\u2069]/g,'').replace(/\u00a0/g,' ').replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(c)),bonText=(ps,sum)=>ps.map(p=>{const[a,b]=qty(p,sum);return plain(`- ${p.n}${p.ref?` (${p.ref})`:''}${colon()}${a}${b?` (${b.replace('\n',sep())})`:''}`)}).join('\n');
+
+/* ---------- accessories: our own drawings, and the person's own photos kept on this device ---------- */
+const ICON=(()=>{
+  const M='var(--mt)',D='var(--pt)',S0='var(--ink)',W='var(--bg)',H='var(--hot)';
+  const g=b=>`<svg viewBox="0 0 96 72" aria-hidden="true" stroke="${S0}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
+  const p=(d,f=M,x='')=>`<path d="${d}" fill="${f}"${x}/>`,c=(x,y,r,f=M)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,r=(x,y,w,h,f=M,q=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,l=(d,col=S0,w=1.6,x='')=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"${x}/>`;
+  const oct=(x,y,R,f)=>p('M'+[...Array(8)].map((_,i)=>{const a=Math.PI/8+i*Math.PI/4;return(x+R*Math.cos(a)).toFixed(1)+' '+(y+R*Math.sin(a)).toFixed(1)}).join('L')+'Z',f);
+  const holes=(y,x0,n,dx)=>[...Array(n)].map((_,i)=>c(x0+i*dx,y,1.5,W)).join('');
+  const motor=g(r(6,26,9,20,D)+r(15,29,62,14)+r(77,27,5,18,D)+r(82,32,9,8)+l('M24 29v14M30 29v14')+l('M8 46q-2 14 14 16h20',S0,2.4));
+  const crown=g(p('M30 8l8 2 4-5h12l4 5 8-2 8 9-3 7 6 4v12l-6 4 3 7-8 9-8-2-4 5H42l-4-5-8 2-8-9 3-7-6-4V30l6-4-3-7Z')+c(48,36,17,W)+c(48,36,12,M)+oct(48,36,6,W));
+  const tandemL=g(r(6,27,44,18,D)+l('M14 27v18M22 27v18M30 27v18',M,2)+r(50,31,26,10)+r(76,33,14,6,D,1)+c(63,36,2,S0));
+  const tandemH=g(p('M6 20h34l8 6v20l-8 6H6Z')+l('M14 20v32M22 20v32M30 20v32')+r(48,28,22,16,D)+r(70,31,8,10)+r(78,33,13,6)+c(59,36,3,W));
+  const joue=g(p('M14 66V34C14 2 82 2 82 34v32Z',D)+l('M24 60V35c0-22 48-22 48 0v25Z',M,2.4)+c(48,36,8,M)+c(48,36,3,W)+c(22,62,2,M)+c(74,62,2,M));
+  const prou=g(p('M16 62V20l10-10h44l10 10v42Z')+c(48,36,18,D)+c(48,36,12,M)+[...Array(8)].map((_,i)=>c(48+15*Math.cos(i*.785),36+15*Math.sin(i*.785),2,W)).join('')+c(48,36,5,W)+c(24,54,3,W)+c(72,54,3,W)+c(48,14,2,W));
+  const bolt=(x,y)=>c(x,y,4.5,M)+l(`M${x-2.5} ${y}h5M${x} ${y-2.5}v5`,S0,1.2);
+  return{
+    pmot:motor,
+    pcour:crown,
+    psup:g(r(20,8,56,56)+r(38,26,20,20,D)+c(29,17,3,W)+c(67,17,3,W)+c(29,55,3,W)+c(67,55,3,W)+l('M42 16h12',S0,4)),
+    psupm:g(p('M10 58h76v8H10Z')+p('M24 58V14h48v44Z')+c(48,34,15,D)+r(42,28,12,12,W,1)+bolt(31,22)+bolt(65,22)+bolt(31,50)+bolt(65,50)),
+    pcou:g(r(10,16,46,40,D)+c(33,36,10,M)+c(33,36,4,W)+c(17,23,2.4,M)+c(49,49,2.4,M)+r(62,22,28,7)+c(62,25.5,6,M)+l('M62 25.5h.1',S0,3)+l('M64 46c10-6 22-4 24 2s-6 9-9 4 4-8 4-8M64 46l-6 10',S0,2.4)),
+    padp:g(oct(48,36,30,D)+oct(48,36,21,M)+oct(48,36,13,W)+l('M48 6v9M48 57v9M18 36h9M69 36h9',M,3)),
+    ptl:tandemL,
+    pth:tandemH,
+    pemb:g(oct(34,36,26,D)+oct(34,36,17,M)+c(34,36,9,W)+r(34,31,40,10)+r(74,33,16,6,D,1)),
+    pman:g(p('M24 20h48v32H24Z',D)+`<ellipse cx="72" cy="36" rx="9" ry="16" fill="${M}"/><ellipse cx="72" cy="36" rx="4" ry="8" fill="${W}"/><ellipse cx="24" cy="36" rx="9" ry="16" fill="${D}"/>`),
+    prou,
+    ppal:g(p('M12 64V26L36 8h24l24 18v38Z')+l('M12 26h72',S0,1.2,' stroke-dasharray="3 3"')+c(48,40,14,D)+c(48,40,7,W)+holes(57,22,2,52)+holes(18,48,1,0)),
+    ppl:g(p('M10 46l30-30h46v26L56 66H10Z')+l('M10 46h46l30-30M56 46v20',S0,1.4)+holes(56,20,3,12)+holes(31,50,3,12)),
+    pai:g(r(36,4,24,12,D)+r(39,16,18,12)+r(36,28,24,12,D)+r(39,40,18,12)+p('M36 52h24v8q-12 14-24 0Z')+c(48,10,2.4,W)+c(48,34,2.4,W)),
+    pal:g(p('M40 4h16v42q0 10 8 12l8 2-2 10-12-2q-18-4-18-22Z')+c(48,13,2.6,W)+c(48,25,2.6,W)+c(48,37,2.6,W)),
+    pah:g(p('M22 4h16v40q0 14 10 14t10-14V4h16v42q0 24-26 24T22 46Z')+c(30,13,3,W)+c(30,28,3,W)+c(66,13,3,W)+c(66,28,3,W)),
+    ptu:g(p('M8 14h32v44H8Z',D)+p('M40 14l26 14v16L40 58Z',D)+p('M56 8h10l22 20v16L66 64H56l20-22V30Z',M)+holes(26,18,1,0)+holes(46,18,1,0)),
+    ptg:g(p('M8 14h30v44H8Z',D)+p('M38 14l24 12v20L38 58Z',D)+p('M58 8h30v12H58ZM58 52h30v12H58Z')+c(70,26,9,M)+c(70,26,3,W)+c(70,46,9,M)+c(70,46,3,W)+holes(26,18,1,0)+holes(46,18,1,0)),
+    psm:g(r(18,8,60,56)+c(48,36,12,D)+r(44,32,8,8,W,1)+holes(17,27,2,42)+holes(55,27,2,42)),
+    pint:g(r(26,4,44,64,D,5)+p('M48 14l11 13H37Z')+p('M48 58L37 45h22Z')+r(41,32,14,8,H,2)),
+    pjoue:joue,
+    pcais:g(p('M6 44c0-44 62-44 62 0v18h-9V46c0-30-44-30-44 0v16H6Z')+l('M68 44l22-10v18L68 62M68 16l22-6',S0,1.6)+p('M37 6l38-4q15 8 15 32l-22 10C68 20 55 8 37 6Z')),
+    psf:g(p('M6 40l60-24 24 8-60 28Z')+p('M6 40v8l24 12v-8Z')+p('M30 52v8l60-28v-8Z',D)+l('M18 40l54-22M28 45l52-24',S0,1)),
+    paxe:g(p('M10 24h66v24H10Z')+l('M10 30h66M10 42h66')+holes(36,20,6,10)+oct(78,36,13,D)+oct(78,36,7,W)),
+    paxr:g(r(8,22,70,28)+`<ellipse cx="78" cy="36" rx="7" ry="14" fill="${D}"/><ellipse cx="78" cy="36" rx="3.5" ry="8" fill="${W}"/>`+holes(36,20,5,11)),
+    plam:g([6,26,46].map(y=>p(`M8 ${y}h72q10 9 0 18H8q6-4 6-9t-6-9Z`)).join('')),
+    pes:g(l('M20 10h40q12 0 12 12t-12 12H36q-12 0-12 12t12 12h40',S0,9)+l('M20 10h40q12 0 12 12t-12 12H36q-12 0-12 12t12 12h40',M,5)),
+    pfin:g(p('M6 20h84v24H6Z')+l('M6 28h84')+p('M6 44h84v10H6Z',D)+l('M10 59h76',D,3)),
+    pel:g(p('M20 10h34q18 26 0 52H20Z',D)+r(54,26,22,20,M,3)+holes(36,34,1,0)),
+    pbut:g(r(30,12,36,16,D,6)+r(40,28,16,24,M,2)+l('M40 34h16M40 40h16M40 46h16',S0,1.2)+c(48,60,6,D)),
+    pgl:g(p('M14 6h18v60H14Zm8 8v44h4V14Z',M,' fill-rule="evenodd"')+p('M48 6h18v60H48Z')+p('M55 6h5v60h-5Z',D)),
+    pjb:g([30,34,38,42,46,50,54,58,62,66].map((x,i)=>l(`M${x} 46L${x+(i-4.5)*1.6} 12`,D,2.2)).join('')+r(22,46,52,9)+r(28,55,40,8,D)),
+    ppre:g(p('M10 6h76v60H10Zm12 12v48h52V18Z',M,' fill-rule="evenodd"')),
+    peq:g(p('M14 8h20v44h48v20H14Z')+holes(20,24,2,0)+holes(34,24,1,0)+holes(62,48,2,20)+l('M34 32l20 20',S0,4)),
+    pps:g(p('M10 30h52v12H10Z')+p('M62 30l22-16 6 8-18 14 18 14-6 8-22-16Z')+holes(36,20,3,14)),
+    pcl:g(p('M18 14h20v10H28v24h10v10H18Z')+p('M78 14H58v10h10v24H58v10h20Z'))
+  };
+})();
+const PHK='rideau-photo-',photoOf=k=>{try{const v=localStorage.getItem(PHK+k);return /^data:image\/jpeg;base64,[\w+/=]+$/.test(v||'')?v:''}catch{return''}};
+const pic=k=>{const v=photoOf(k);return v?`<img src="${v}" alt="">`:ICON[k]||''};
+// the parts that go on the motor and the tube, in the order you fit them
+const ACC='pmot pcour psup psupm paxe paxr pcou padp ptl pth pemb pman prou ppal ppl pai pal pah ptu ptg psm'.split(' ');
+const card=p=>`<li><div class="ph">${pic(p.k)}</div><b>${p.n}</b><small>${p.info||''}${p.ref?`<bdi class="wrap" dir="ltr">${p.ref}</bdi>`:''}</small><span class="pb"><label class="phb">${t(photoOf(p.k)?'phchg':'myph')}<input type="file" accept="image/*" data-ph="${p.k}"></label>${photoOf(p.k)?`<button type="button" class="lite" data-phdel="${p.k}">${t('phdel')}</button>`:''}</span></li>`;
+const cards=(box,ps)=>{const h=[...ps].sort((a,b)=>ACC.indexOf(a.k)-ACC.indexOf(b.k)).map(card).join('');if($(box).dataset.h!==h){$(box).innerHTML=h;$(box).dataset.h=h}};
+const howMany=p=>p.cuts?cutT(p.cuts):p.pair?t(many('pairs',p.q),{n:p.q}):p.q?iso(p.q+'\u00a0×'):t('asn');
+
+/* accessories for a motor alone: the weight class is the one of the Oasis kit that comes with that torque */
+const clsOf=nm=>nm<=15?15:nm<=25?25:nm<=50?54:nm<=70?120:200;
+const axesFor=nm=>nm>11&&nm<=13?[40,60]:nm<=25?[60,40]:nm<=50?[60,70]:nm<=70?[60,70]:[70];
+function motorAcc(nm,a){
+  const kg=clsOf(nm),out=[],add=(k,o,ref,q,info)=>out.push({k,n:t(k,o),ref:/^(K\d|B\d|\d)/.test(ref)?'Oasis '+ref:ref,info,q});
+  const one=iso('1\u00a0×'),two=iso('2\u00a0×'),pair=t('pair');
+  add('pmot',{a:iso(f0(nm)+'\u00a0Nm')},'',1,one);add('pcour',{a},'',1,one);
+  for(const[k,ref]of ends(kg,a))add(k,{a},ref,1,one);
+  add('ppl',{},'K0511-10, K0502-18',2,two);
+  if(kg>25)add('pah',{},'K0860-02',0,t('bywid'));else add('pai',{},'K0802-10',0,t('bywid'));
+  add(kg>25?'ptg':'ptu',{},kg>25?'K0703-12':'K0710-02F6',1,pair);
+  return out;
+}
+let mnm=0,max0=0;
+function pageAcc(){
+  const list=[...new Set([...MOTS,...own("m")].map(m=>m.nm))].sort((a,b)=>a-b);
+  if(!mnm)mnm=R?.best?.nm||25;
+  const h=list.map(n=>`<label><input type="radio" name="mnm" id="mnm-${n}" value="${n}"><span><bdi dir="ltr">${f0(n)}</bdi></span></label>`).join('');
+  if($('nms').dataset.h!==h){$('nms').innerHTML=h;$('nms').dataset.h=h}
+  document.querySelectorAll('#nms input').forEach(e=>e.checked=+e.value===mnm);
+  if(document.activeElement!==$('nmin'))$('nmin').value=mnm?f0(mnm):'';
+  const ok=mnm>=3&&mnm<=300;$('maxis').hidden=$('macc').hidden=$('mcls').hidden=!ok;$('nmbad').hidden=ok;
+  if(!ok)return;
+  const ax=axesFor(mnm),a=ax.includes(max0)?max0:ax[0];
+  radios('maxis','maxis',ax.map(x=>[x,`<bdi>${t("axe").split(" ")[0]} ${x}</bdi>`]),a);
+  $('mcls').innerHTML=t('mcls',{k:clsOf(mnm)})+(mnm>120?' '+t('mbig'):'');
+  cards('macc',motorAcc(mnm,a));
+}
+function savePhoto(k,file){
+  const fail=()=>toast(t('phbad')),url=URL.createObjectURL(file),im=new Image;
+  im.onload=()=>{try{const s=Math.min(1,360/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);localStorage.setItem(PHK+k,cv.toDataURL('image/jpeg',.72));all()}catch{fail()}URL.revokeObjectURL(url)};
+  im.onerror=()=>{URL.revokeObjectURL(url);fail()};im.src=url;
+}
+addEventListener('change',e=>{const k=e.target.dataset?.ph,f=e.target.files?.[0];if(k&&f)savePhoto(k,f);if(k)e.target.value=''});
+addEventListener('click',e=>{const k=e.target.closest('[data-phdel]')?.dataset.phdel;if(k){try{localStorage.removeItem(PHK+k)}catch{}all()}});
 
 /* ---------- drawings ---------- */
 function spiral(r,l,k,cx,cy,s,low){ // slats on the tube, k px per mm, s mm of shutter wound; what is left hangs down to low
@@ -410,6 +528,7 @@ function show(){
   const now=cur(),bx=boxOf(now,R.kg);
   $('det').innerHTML=[['dkg',nb(f(R.kg),'kg')],['dar',nb(f(R.area),'m²')],['dn',R.n],['dd',nb(Math.round(R.D),'mm')],['db',fits(now,R.kg,bx)?bx:t('no')],['dt',b?.r?nb('≈ '+Math.round(R.turns/b.r*60),'s'):'–']].map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('');
   $('mt').innerHTML=`<thead><tr><th>${t('motor')}</th><th>${t('lifts')}</th><th>${t('mxw')}</th><th></th></tr></thead><tbody>${c.map(m=>{const v=m.nm/R.N,st=m===b?'best':m.nm<R.T?'weak':m.nm<R.N?'tight':'';return`<tr class="${st}"><td>${nb(f0(m.nm),'Nm')}${m.own?`<small>${esc(m.n)}</small>`:''}</td><td>${nb(f(R.kg*v,0),'kg')}</td><td>${nb(f(Math.min(S.L/1000*v,l.lm||99),2),'m')}</td><td>${st?t(st):''}</td></tr>`}).join('')}</tbody>`;
+  $('accw').hidden=!b;if(b){$('acch').innerHTML=t('accm',{a:nb(f0(b.nm),'Nm')});cards('acc',parts(now,R).filter(p=>ACC.includes(p.k)).map(p=>({...p,info:howMany(p)})))}
   draw();
 }
 let gmax=1,warns=[];
@@ -459,6 +578,7 @@ function pageMots(){
   const off=pref().off,row=m=>`<label class="mot" for="k-${m.id}"><input type="checkbox" id="k-${m.id}" data-mot="${m.id}"${off[m.id]?'':' checked'}><b><bdi dir="ltr">${f0(m.nm)} Nm</bdi></b><span>${m.own?`<bdi>${esc(m.n)}</bdi>`:''}<small><bdi dir="ltr">${m.r?m.r+' '+t('rpm'):''}</bdi>${m.wt?`, <bdi dir="ltr">${m.wt}</bdi>`:''}${m.ax===60&&!m.own?`${m.r?sep():''}${t('axe').split(' ')[0].toLowerCase()} <bdi dir="ltr">≥ 60</bdi>`:''}${m.own?`${sep()}${t('axe').split(' ')[0].toLowerCase()} <bdi dir="ltr">≥ ${m.ax}</bdi>`:`<br><bdi class="wrap" dir="ltr">${m.ex}</bdi>`}</small></span></label>${m.own?`<div class="own"><button class="lite" data-del="${m.id}">${t('del')}</button></div>`:''}`;
   const mine=own('m');$('mlib').classList.toggle('own3',mine.length>0);$('mlib').innerHTML=(mine.length?`<section class="grp side"><h3>${t('gown')}</h3>${mine.map(row).join('')}</section>`:'')+[[50,'g50'],[40,'g40'],[70,'g70']].map(([a,k])=>`<section class="grp ${a===50?'tall':'side'}"><h3>${t(k)}</h3>${MOTS.filter(m=>m.ax===a||a===50&&m.ax===60).map(row).join('')}</section>`).join('');
   const cur=$('ma').value||50;$('ma').innerHTML=AXES.map(a=>`<option value="${a}"${a==cur?' selected':''}>${a} mm</option>`).join('');
+  pageAcc();
   $('srcm').innerHTML=t('srcm')+'<br>'+SRC.m.map(([n,h])=>`<a href="${h}">${n}</a>`).join(' ');
 }
 function all(){
@@ -467,10 +587,12 @@ function all(){
   where();weighed();chips();edit();show();pageParts();shops();pageList();pageLames();pageMots();
 }
 $('sendp').hidden=!tel;
-function route(){const v=['calcul','pieces','liste','lames','moteurs'].find(x=>'#'+x===location.hash)||'calcul';for(const x of['calcul','pieces','liste','lames','moteurs'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='calcul')show();if(v==='pieces')pageParts();if(v==='liste')pageList()}
+function route(){const v=['calcul','pieces','liste','lames','moteurs'].find(x=>'#'+x===location.hash)||'calcul';for(const x of['calcul','pieces','liste','lames','moteurs'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='calcul')show();if(v==='pieces')pageParts();if(v==='liste')pageList();if(v==='moteurs')pageAcc()}
 let tt;function toast(msg,undo){clearTimeout(tt);const b=$('toast');b.innerHTML=`<span>${esc(msg)}</span>${undo?`<button class="lite">${t('undo')}</button>`:''}`;b.hidden=false;if(undo)b.querySelector('button').onclick=()=>{undo();b.hidden=true;all()};tt=setTimeout(()=>b.hidden=true,undo?8000:3000)}
 
 /* ---------- events ---------- */
+$('byn').addEventListener('input',e=>{if(e.target.id==='nmin'){mnm=num(e.target.value)||0;pageAcc()}});
+$('byn').addEventListener('change',e=>{const{name,value}=e.target;if(name==='mnm'){mnm=+value;pageAcc()}else if(name==='maxis'){max0=+value;pageAcc()}});
 $('lang').onchange=e=>{S.lang=+e.target.value;keep();all()};
 $('f').onsubmit=e=>e.preventDefault();
 $('f').addEventListener('change',e=>{const{name,value:v,type}=e.target;if(type!=='radio')return;

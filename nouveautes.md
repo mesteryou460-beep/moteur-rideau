@@ -1,8 +1,7 @@
-Première version.
+Version 1.1
 
-- Couple en Nm et moteur à prendre, de 10 à 120 Nm, pour les lames PVC, alu injecté et alu extrudé.
-- Caisson tunnel 25, 30 ou 40, avec toutes les pièces, les coupes et le nombre de barres de 6 m.
-- Liste des rideaux gardée sur le téléphone, à envoyer par WhatsApp.
-- Français, arabe et anglais. Marche sans internet.
+- Accessoires de chaque moteur, avec un dessin de chaque pièce : couronne, support moteur, tandem léger ou lourd, coussinet, support roulement, attaches, tulipes.
+- Entrez un couple en Nm dans « Moteurs » pour voir ce qu'il lui faut.
+- Bouton « Ma photo » : mettez la photo de votre pièce à la place du dessin (elle reste sur votre téléphone).
 
-**Sur le téléphone, touchez `Moteur-rideau.apk` ci-dessous**, puis ouvrez le fichier. Si Android le demande, autorisez l'installation depuis cette source.
+**Sur le téléphone, touchez `Moteur-rideau.apk` ci-dessous**, puis ouvrez le fichier. Il remplace l'ancienne version et garde votre liste.
