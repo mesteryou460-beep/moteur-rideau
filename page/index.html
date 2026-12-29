@@ -451,6 +451,8 @@ async function syncPhotos(){
     photos.onSnapshot(sn=>{const m={};for(const d of sn.docs){const a=d.data()?.a;if(typeof a==='string'&&/^[\w-]{8,80}$/.test(a)&&KIND.includes(d.id))m[d.id]=a}const same=JSON.stringify(m)===JSON.stringify(shared);shared=m;if(!same)redraw()},()=>{});
   }catch{}
 }
+// Chrome 113 and 114 close the window when the choice of a photo is given up: open it again
+$('big').addEventListener('cancel',e=>{const d=$('big');if(e.target!==d)setTimeout(()=>{if(!d.open)openPic(d.dataset.k,d.dataset.n,d.dataset.r)})});
 addEventListener('change',e=>{const k=e.target.dataset?.pick,file=e.target.files?.[0];if(!k)return;if(file)savePhoto(k,file);e.target.value=''});
 addEventListener('click',e=>{const x=e.target.closest('[data-ph],[data-orig],[data-close],#phup');if(!x)return;
   if(x.dataset.ph)openPic(x.dataset.ph,x.dataset.n,x.dataset.r);else if(x.dataset.orig)original(x.dataset.orig);else if(x.id==='phup')shareMine();else $('big').close()});
