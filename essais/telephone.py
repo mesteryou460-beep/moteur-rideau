@@ -42,8 +42,15 @@ def ecran():
     for _ in range(10):
         x = sh('rm -f /sdcard/v.xml; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; cat /sdcard/v.xml 2>/dev/null')
         if x.lstrip().startswith('<?xml'):
-            return [(re.sub(r'\s+', ' ', ' '.join(filter(None, (n.get('text'), n.get('content-desc'))))), n.get('class'), *map(int, re.findall(r'-?\d+', n.get('bounds'))))
-                    for n in ET.fromstring(x.strip()).iter('node')]
+            vus = [(re.sub(r'\s+', ' ', ' '.join(filter(None, (n.get('text'), n.get('content-desc'))))), n.get('class'), *map(int, re.findall(r'-?\d+', n.get('bounds'))))
+                   for n in ET.fromstring(x.strip()).iter('node')]
+            # a slow emulator may say that its home screen or another app of its own does not answer: put that aside
+            panne = next((v[0] for v in vus if re.search("isn.t responding|has stopped|keeps stopping", v[0])), None)
+            bouton = panne and 'Moteur rideau' not in panne and next((v for m in ('Wait', 'Close app', 'OK') for v in vus if v[0].strip() == m), None)
+            if not bouton:
+                return vus
+            print('--   ', panne, flush=True)
+            sh(f'input tap {(bouton[2] + bouton[4]) // 2} {(bouton[3] + bouton[5]) // 2}')
         time.sleep(1)
     return []
 
